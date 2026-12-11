@@ -1,0 +1,1397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#4f46e5">
+<title>StudySprint — Smart Study Planner</title>
+<meta name="description" content="StudySprint turns daily study logs into clear feedback: weekly goal progress, per-subject charts, weakest-subject detection and date-based revision reminders. All data stays in your browser.">
+<style>
+  :root{
+    --bg:#f4f5fb; --card:#ffffff; --ink:#12141f; --muted:#5c6178; --line:#e4e6f0;
+    --brand:#4f46e5; --brand-dark:#4338ca; --brand-soft:#eef0ff;
+    --ok:#0f8a4d; --ok-soft:#e8f7ef; --warn:#a85b00; --warn-soft:#fff4e5; --bad:#b3261e; --bad-soft:#fdecea;
+    --radius:16px; --shadow:0 1px 2px rgba(18,20,31,.06),0 8px 24px rgba(18,20,31,.06);
+  }
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    font-size:16px; line-height:1.5; -webkit-text-size-adjust:100%;
+  }
+  h1,h2,h3,h4{margin:0;line-height:1.25;letter-spacing:-.01em}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 16px 96px}
+  a{color:var(--brand)}
+  button{font-family:inherit;font-size:inherit}
+
+  /* ---------- header ---------- */
+  header.top{
+    background:linear-gradient(135deg,#4f46e5 0%,#7c3aed 100%);
+    color:#fff;padding:20px 0 18px;margin-bottom:18px;
+  }
+  header.top .wrap{padding-bottom:0;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .logo{width:40px;height:40px;border-radius:12px;background:rgba(255,255,255,.18);display:grid;place-items:center;flex:none}
+  .logo svg{width:22px;height:22px;display:block;color:#fff}
+  .brandname{font-size:20px;font-weight:700}
+  .tagline{font-size:13px;opacity:.85;margin-top:2px}
+  .header-badge{margin-left:auto;background:rgba(255,255,255,.16);border-radius:999px;padding:6px 12px;font-size:12px;font-weight:600;white-space:nowrap}
+
+  /* ---------- tabs ---------- */
+  nav.tabs{
+    position:sticky;top:0;z-index:20;background:rgba(244,245,251,.92);
+    backdrop-filter:saturate(150%) blur(8px);border-bottom:1px solid var(--line);
+    margin:-18px 0 16px;
+  }
+  nav.tabs .inner{max-width:1080px;margin:0 auto;display:flex;gap:4px;overflow-x:auto;padding:8px 12px;scrollbar-width:none}
+  nav.tabs .inner::-webkit-scrollbar{display:none}
+  .tab{
+    border:0;background:transparent;color:var(--muted);font-weight:600;font-size:14px;
+    padding:10px 14px;border-radius:10px;cursor:pointer;white-space:nowrap;min-height:44px;
+  }
+  .tab:hover{background:#e9ebf6;color:var(--ink)}
+  .tab[aria-selected="true"]{background:var(--brand);color:#fff}
+  .tab:focus-visible{outline:2px solid var(--brand-dark);outline-offset:2px}
+
+  /* ---------- cards ---------- */
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px;margin-bottom:16px}
+  .card-head{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+  .card-head h2{font-size:16px}
+  .card-head .hint{font-size:12.5px;color:var(--muted);margin-left:auto}
+  section[hidden]{display:none!important}
+
+  /* ---------- KPI ---------- */
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+  .kpi{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:14px}
+  .kpi .label{font-size:12px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+  .kpi .value{font-size:24px;font-weight:750;margin-top:4px;letter-spacing:-.02em}
+  .kpi .sub{font-size:12.5px;color:var(--muted);margin-top:2px}
+
+  /* ---------- progress ---------- */
+  .prog-top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:8px}
+  .prog-num{font-size:28px;font-weight:750;letter-spacing:-.02em}
+  .prog-num small{font-size:14px;color:var(--muted);font-weight:600}
+  .bar{height:14px;border-radius:999px;background:#eceef7;overflow:hidden}
+  .bar > i{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,#4f46e5,#7c3aed);transition:width .35s ease}
+  .bar.done > i{background:linear-gradient(90deg,#0f8a4d,#34c47c)}
+  .prog-sub{font-size:13px;color:var(--muted);margin-top:8px}
+
+  /* ---------- charts ---------- */
+  .chart{margin-top:4px}
+  .bar-row{display:grid;grid-template-columns:96px 1fr 74px;align-items:center;gap:10px;margin-bottom:8px}
+  .bar-label{font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .bar-track{height:22px;background:#f0f1f9;border-radius:7px;overflow:hidden}
+  .bar-fill{height:100%;border-radius:7px;background:linear-gradient(90deg,#6366f1,#8b5cf6);min-width:2px}
+  .bar-val{font-size:12.5px;color:var(--muted);text-align:right;font-variant-numeric:tabular-nums}
+  .empty{font-size:13.5px;color:var(--muted);padding:10px 0}
+  .daily{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;align-items:end;height:132px;margin-top:6px}
+  .dcol{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;gap:4px}
+  .dcol .dbar{width:100%;max-width:44px;background:linear-gradient(180deg,#8b5cf6,#6366f1);border-radius:6px 6px 3px 3px;min-height:3px;transition:height .3s ease}
+  .dcol .dlab{font-size:11px;color:var(--muted);white-space:nowrap}
+  .dcol.today .dlab{color:var(--brand);font-weight:700}
+  .dcol .dval{font-size:10.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+
+  /* ---------- alerts ---------- */
+  .alert{display:flex;gap:10px;padding:12px;border-radius:12px;font-size:14px;margin-bottom:10px;border:1px solid transparent;align-items:flex-start}
+  .alert:last-child{margin-bottom:0}
+  .alert .ico{flex:none;display:grid;place-items:center;margin-top:1px}
+  .alert .ico svg{width:17px;height:17px;display:block}
+  .alert.warn{background:var(--warn-soft);border-color:#f6d9a8;color:#6d3d00}
+  .alert.bad{background:var(--bad-soft);border-color:#f6c9c4;color:#7f1d17}
+  .alert.good{background:var(--ok-soft);border-color:#bfe8d1;color:#0b5c36}
+  .alert.info{background:var(--brand-soft);border-color:#d5d8fb;color:#2c2f6b}
+  .alert strong{font-weight:700}
+
+  /* ---------- form ---------- */
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .field{margin-bottom:14px}
+  .field label{display:block;font-size:13.5px;font-weight:650;margin-bottom:6px}
+  .field .req{color:var(--bad)}
+  .field .help{font-size:12px;color:var(--muted);margin-top:4px}
+  input[type=text],input[type=number],input[type=date],input[type=search],select,textarea{
+    width:100%;padding:11px 12px;border:1px solid #d6d9e6;border-radius:11px;background:#fff;color:var(--ink);
+    font-size:16px;min-height:46px;appearance:none;
+  }
+  input,select,textarea{min-width:0;max-width:100%}
+  input:focus,select:focus{outline:2px solid var(--brand);outline-offset:1px;border-color:var(--brand)}
+  input[aria-invalid="true"],select[aria-invalid="true"]{border-color:var(--bad);background:#fffafa}
+  .err{color:var(--bad);font-size:12.5px;margin-top:5px;display:none}
+  .err.show{display:block}
+  .conf{display:flex;gap:8px}
+  .conf button{
+    flex:1;min-height:46px;border:1px solid #d6d9e6;background:#fff;border-radius:11px;cursor:pointer;
+    font-weight:700;color:var(--muted);font-size:15px;
+  }
+  .conf button[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:#fff}
+  .conf button:focus-visible{outline:2px solid var(--brand-dark);outline-offset:2px}
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    border:0;border-radius:11px;padding:12px 18px;font-weight:650;cursor:pointer;min-height:46px;
+    background:var(--brand);color:#fff;
+  }
+  .btn:hover{background:var(--brand-dark)}
+  .btn.ghost{background:#fff;color:var(--ink);border:1px solid #d6d9e6}
+  .btn.ghost:hover{background:#f4f5fb}
+  .btn.danger{background:#fff;color:var(--bad);border:1px solid #f1c4bf}
+  .btn.danger:hover{background:var(--bad-soft)}
+  .btn:focus-visible{outline:2px solid var(--brand-dark);outline-offset:2px}
+  .form-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:4px}
+  .editing{background:var(--brand-soft);border:1px solid #d5d8fb;color:#2c2f6b;border-radius:12px;padding:10px 12px;font-size:13.5px;margin-bottom:14px;display:none}
+  .editing.show{display:block}
+
+  /* ---------- history ---------- */
+  .filters{display:grid;grid-template-columns:1fr 1fr 1fr 1.4fr;gap:10px;margin-bottom:12px}
+  .filters .field{margin:0}
+  .filters label{font-size:12px}
+  .list{list-style:none;margin:0;padding:0}
+  .item{display:flex;gap:12px;align-items:flex-start;padding:12px;border:1px solid var(--line);border-radius:13px;margin-bottom:10px;background:#fff}
+  .item .dot{width:8px;height:8px;border-radius:50%;background:var(--brand);margin-top:7px;flex:none}
+  .item .main{flex:1;min-width:0}
+  .item .line1{display:flex;gap:8px;align-items:baseline;min-width:0}
+  .item .subj{flex:none;max-width:100%}
+  .item .subj{font-weight:700}
+  .item .topic{color:var(--muted);font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+  .item .meta{font-size:12.5px;color:var(--muted);margin-top:3px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .item .mins{font-weight:650;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .confdots{letter-spacing:1px;color:var(--brand);font-size:12px}
+  .item .acts{display:flex;gap:6px;flex:none}
+  .icon-btn{border:1px solid var(--line);background:#fff;border-radius:9px;min-width:40px;min-height:40px;cursor:pointer;color:var(--muted);display:grid;place-items:center}
+  .icon-btn svg{width:16px;height:16px;display:block}
+  .icon-btn:hover{background:#f4f5fb;color:var(--ink)}
+  .icon-btn.del:hover{background:var(--bad-soft);color:var(--bad);border-color:#f1c4bf}
+  .count{font-size:13px;color:var(--muted);margin-bottom:10px}
+
+  /* ---------- timer ---------- */
+  .timer{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+  .clock{font-size:34px;font-weight:750;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+  .timer-note{font-size:13px;color:var(--muted)}
+
+  /* ---------- misc ---------- */
+  .warn-banner{background:var(--bad-soft);border:1px solid #f6c9c4;color:#7f1d17;border-radius:12px;padding:10px 12px;font-size:13.5px;margin-bottom:16px;display:none}
+  .warn-banner.show{display:block}
+  footer.foot{text-align:center;color:var(--muted);font-size:12px;padding:18px 16px 8px;line-height:1.7}
+  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+  .stack{display:flex;gap:10px;flex-wrap:wrap}
+  .kbd{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;background:#f0f1f9;padding:1px 6px;border-radius:6px}
+
+  @media (max-width:820px){
+    .kpis{grid-template-columns:1fr 1fr}
+    .filters{grid-template-columns:1fr 1fr}
+  }
+  @media (max-width:560px){
+    body{font-size:15.5px}
+    .wrap{padding:0 12px 90px}
+    .grid2{grid-template-columns:1fr}
+    .kpis{grid-template-columns:1fr 1fr;gap:10px}
+    .kpi{padding:12px}
+    .kpi .value{font-size:20px}
+    .bar-row{grid-template-columns:74px 1fr 62px;gap:8px}
+    .bar-label{font-size:12.5px}
+    .bar-row{grid-template-columns:82px 1fr 58px}
+    .daily{gap:5px;height:118px}
+    .dcol .dlab{font-size:10px}
+    .filters{grid-template-columns:1fr}
+    .filters .field.full{grid-column:auto}
+    .item{padding:10px}
+    .item .acts{gap:4px}
+    .clock{font-size:28px}
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <div class="logo" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H10a2 2 0 0 1 2 2v13a1.6 1.6 0 0 0-1.6-1.6H4z"/><path d="M20 5.5A1.5 1.5 0 0 0 18.5 4H14a2 2 0 0 0-2 2v13a1.6 1.6 0 0 1 1.6-1.6H20z"/></svg>
+    </div>
+    <div>
+      <div class="brandname">StudySprint</div>
+      <div class="tagline">Smart study planner · log sessions, spot weak subjects, hit your weekly goal</div>
+    </div>
+    <div class="header-badge" id="headerBadge">This week: 0h 0m</div>
+  </div>
+</header>
+
+<nav class="tabs" aria-label="Sections">
+  <div class="inner" role="tablist">
+    <button class="tab" role="tab" id="tab-dashboard" aria-selected="true" aria-controls="view-dashboard" data-view="dashboard">Dashboard</button>
+    <button class="tab" role="tab" id="tab-log" aria-selected="false" aria-controls="view-log" data-view="log" aria-label="Log a session">Log</button>
+    <button class="tab" role="tab" id="tab-history" aria-selected="false" aria-controls="view-history" data-view="history">History</button>
+    <button class="tab" role="tab" id="tab-settings" aria-selected="false" aria-controls="view-settings" data-view="settings">Settings</button>
+  </div>
+</nav>
+
+<div class="wrap">
+
+  <div class="warn-banner" id="storageWarn" role="alert">
+    This browser is blocking local storage (often private mode), so entries will disappear when you refresh. Use a normal window to keep your history.
+  </div>
+
+  <!-- ================= DASHBOARD ================= -->
+  <section id="view-dashboard" role="tabpanel" aria-labelledby="tab-dashboard">
+    <div class="kpis">
+      <div class="kpi">
+        <div class="label">Last 7 days</div>
+        <div class="value" id="kpi7h">0h 0m</div>
+        <div class="sub" id="kpi7sub">0 sessions</div>
+      </div>
+      <div class="kpi">
+        <div class="label">Weekly target</div>
+        <div class="value" id="kpiGoal">10h</div>
+        <div class="sub" id="kpiGoalSub">change it in Settings</div>
+      </div>
+      <div class="kpi">
+        <div class="label">Study streak</div>
+        <div class="value" id="kpiStreak">0 days</div>
+        <div class="sub" id="kpiStreakSub">log today to start</div>
+      </div>
+      <div class="kpi">
+        <div class="label">Weakest subject</div>
+        <div class="value" id="kpiWeakest">—</div>
+        <div class="sub" id="kpiWeakestSub">no sessions yet</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h2>Progress this week</h2>
+        <span class="hint" id="weekRangeLabel"></span>
+      </div>
+      <div class="prog-top">
+        <div class="prog-num"><span id="progHours">0h 0m</span> <small id="progOf">of 10h</small></div>
+        <div class="prog-num" style="font-size:18px"><span id="progPct">0%</span></div>
+      </div>
+      <div class="bar" id="progBar"><i id="progFill"></i></div>
+      <div class="prog-sub" id="progSub">No sessions logged in the last 7 days.</div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h2>Smart alerts</h2>
+        <span class="hint">updates as soon as you add, edit or delete a session</span>
+      </div>
+      <div id="alerts" aria-live="polite"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h2>Study time per subject</h2><span class="hint">last 7 days</span></div>
+      <div class="chart" id="subjectChart"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h2>Day by day</h2><span class="hint">last 7 days, including today</span></div>
+      <div class="daily" id="dailyChart"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h2>Study coach</h2><span class="hint">rule-based tips from your own data</span></div>
+      <div id="coach"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h2>Focus timer</h2><span class="hint">25-minute Pomodoro</span></div>
+      <div class="timer">
+        <div class="clock" id="clock">25:00</div>
+        <div class="stack">
+          <button class="btn" id="timerStart" type="button">Start</button>
+          <button class="btn ghost" id="timerReset" type="button">Reset</button>
+        </div>
+      </div>
+      <div class="timer-note" id="timerNote" style="margin-top:10px">Study for 25 minutes, then log the session so your dashboard stays accurate.</div>
+    </div>
+  </section>
+
+  <!-- ================= LOG ================= -->
+  <section id="view-log" role="tabpanel" aria-labelledby="tab-log" hidden>
+    <div class="card">
+      <div class="card-head">
+        <h2 id="formTitle">Add a study session</h2>
+        <span class="hint">all fields marked * are required</span>
+      </div>
+
+      <div class="editing" id="editingBanner">
+        Editing a saved session. Changes update your dashboard immediately after you save.
+      </div>
+
+      <form id="entryForm" novalidate>
+        <div class="grid2">
+          <div class="field">
+            <label for="date">Date <span class="req">*</span></label>
+            <input type="date" id="date" name="date" required>
+            <div class="help">Today or earlier. Future dates are rejected.</div>
+            <div class="err" id="err-date"></div>
+          </div>
+          <div class="field">
+            <label for="subject">Subject <span class="req">*</span></label>
+            <input type="text" id="subject" name="subject" list="subjectOptions" placeholder="e.g. Maths" maxlength="40" autocomplete="off" required>
+            <datalist id="subjectOptions">
+              <option>Maths</option><option>Science</option><option>English</option>
+              <option>History</option><option>Computer Science</option><option>Hindi</option>
+            </datalist>
+            <div class="err" id="err-subject"></div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="topic">Topic <span style="color:var(--muted);font-weight:500">(optional)</span></label>
+          <input type="text" id="topic" name="topic" placeholder="e.g. Algebra" maxlength="60" autocomplete="off">
+          <div class="err" id="err-topic"></div>
+        </div>
+
+        <div class="grid2">
+          <div class="field">
+            <label for="minutes">Minutes studied <span class="req">*</span></label>
+            <input type="number" id="minutes" name="minutes" inputmode="numeric" min="1" max="1440" step="1" placeholder="45" required>
+            <div class="help">A whole number from 1 to 1440.</div>
+            <div class="err" id="err-minutes"></div>
+          </div>
+          <div class="field">
+            <label id="confLabel">Confidence <span class="req">*</span></label>
+            <div class="conf" id="confGroup" role="group" aria-labelledby="confLabel">
+              <button type="button" data-v="1" aria-pressed="false" aria-label="Confidence 1 of 5">1</button>
+              <button type="button" data-v="2" aria-pressed="false" aria-label="Confidence 2 of 5">2</button>
+              <button type="button" data-v="3" aria-pressed="false" aria-label="Confidence 3 of 5">3</button>
+              <button type="button" data-v="4" aria-pressed="false" aria-label="Confidence 4 of 5">4</button>
+              <button type="button" data-v="5" aria-pressed="false" aria-label="Confidence 5 of 5">5</button>
+            </div>
+            <div class="help">1 = lost, 5 = very confident.</div>
+            <div class="err" id="err-confidence"></div>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button class="btn" type="submit" id="saveBtn">Save session</button>
+          <button class="btn ghost" type="button" id="cancelEdit" hidden>Cancel edit</button>
+          <button class="btn ghost" type="button" id="fillToday" >Use today</button>
+        </div>
+        <div class="err" id="formMsg" style="margin-top:10px"></div>
+      </form>
+    </div>
+  </section>
+
+  <!-- ================= HISTORY ================= -->
+  <section id="view-history" role="tabpanel" aria-labelledby="tab-history" hidden>
+    <div class="card">
+      <div class="card-head"><h2>Find a session</h2><span class="hint">filter by subject, date range or text</span></div>
+      <div class="filters">
+        <div class="field">
+          <label for="fSubject">Subject</label>
+          <select id="fSubject"><option value="">All subjects</option></select>
+        </div>
+        <div class="field">
+          <label for="fFrom">From</label>
+          <input type="date" id="fFrom">
+        </div>
+        <div class="field">
+          <label for="fTo">To</label>
+          <input type="date" id="fTo">
+        </div>
+        <div class="field full">
+          <label for="fQ">Search</label>
+          <input type="search" id="fQ" placeholder="Subject or topic…" autocomplete="off">
+        </div>
+      </div>
+      <div class="stack">
+        <button class="btn ghost" type="button" id="clearFilters">Clear filters</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h2>Saved sessions</h2><span class="hint">newest first</span></div>
+      <div class="count" id="historyCount"></div>
+      <ul class="list" id="historyList"></ul>
+    </div>
+  </section>
+
+  <!-- ================= SETTINGS ================= -->
+  <section id="view-settings" role="tabpanel" aria-labelledby="tab-settings" hidden>
+    <div class="card">
+      <div class="card-head"><h2>Weekly study goal</h2><span class="hint">“this week” = today and the 6 days before it</span></div>
+      <div class="grid2">
+        <div class="field">
+          <label for="goalInput">Target hours per week</label>
+          <input type="number" id="goalInput" min="1" max="80" step="0.5" inputmode="decimal">
+          <div class="help">Between 1 and 80 hours.</div>
+          <div class="err" id="err-goal"></div>
+        </div>
+        <div class="field">
+          <label for="examDate">Exam date (optional)</label>
+          <input type="date" id="examDate">
+          <div class="help">Adds a countdown to the dashboard.</div>
+        </div>
+      </div>
+      <div class="form-actions"><button class="btn" type="button" id="goalSave">Save settings</button></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h2>Your data</h2><span class="hint">stored in this browser only</span></div>
+      <p style="font-size:13.5px;color:var(--muted);margin:0 0 12px">
+        No account, no server, no tracking. Everything lives in this browser's local storage, so it survives a refresh but stays on this device.
+      </p>
+      <div class="stack">
+        <button class="btn ghost" type="button" id="exportBtn">Export JSON</button>
+        <button class="btn ghost" type="button" id="importBtn">Import JSON</button>
+        <button class="btn ghost" type="button" id="loadSample">Load sample data</button>
+        <button class="btn danger" type="button" id="clearAll">Delete all sessions</button>
+      </div>
+      <input type="file" id="importFile" accept="application/json,.json" class="sr-only" aria-hidden="true" tabindex="-1">
+      <div class="err" id="dataMsg" style="margin-top:10px"></div>
+    </div>
+  </section>
+
+  <footer class="foot">
+    StudySprint · all data stays in your browser · <span id="buildStamp"></span>
+  </footer>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var STORE_KEY = 'studysprint.v1';
+  var BUILD = 'v1.0 · build 12 Dec 2026';
+
+  /* ---------------- date helpers ---------------- */
+  function pad2(n) { return String(n).padStart(2, '0'); }
+  function isoFromDate(d) { return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+  function todayISO() { return isoFromDate(new Date()); }
+  function parseISO(s) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return null;
+    var p = s.split('-'), y = +p[0], m = +p[1], d = +p[2];
+    var dt = new Date(y, m - 1, d);
+    if (dt.getFullYear() !== y || dt.getMonth() !== m - 1 || dt.getDate() !== d) return null;
+    return dt;
+  }
+  function shiftISO(baseISO, days) {
+    var d = parseISO(baseISO);
+    if (!d) return baseISO;
+    d.setDate(d.getDate() + days);
+    return isoFromDate(d);
+  }
+  function dayDiff(fromISO, toISO) {
+    var a = parseISO(fromISO), b = parseISO(toISO);
+    if (!a || !b) return null;
+    return Math.round((Date.UTC(b.getFullYear(), b.getMonth(), b.getDate()) -
+                       Date.UTC(a.getFullYear(), a.getMonth(), a.getDate())) / 86400000);
+  }
+  var DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  function prettyDate(s) {
+    var d = parseISO(s);
+    if (!d) return s;
+    return DOW[d.getDay()] + ' ' + d.getDate() + ' ' + MON[d.getMonth()] + ' ' + d.getFullYear();
+  }
+  function shortDate(s) {
+    var d = parseISO(s);
+    if (!d) return s;
+    return d.getDate() + ' ' + MON[d.getMonth()];
+  }
+
+  /* ---------------- formatting ---------------- */
+  function fmtHM(min) {
+    min = Math.max(0, Math.round(min));
+    var h = Math.floor(min / 60), m = min % 60;
+    if (h && m) return h + 'h ' + m + 'm';
+    if (h) return h + 'h';
+    return m + 'm';
+  }
+  function fmtHoursWords(min) {
+    min = Math.max(0, Math.round(min));
+    var h = Math.floor(min / 60), m = min % 60;
+    var parts = [];
+    if (h) parts.push(h + (h === 1 ? ' hour' : ' hours'));
+    if (m) parts.push(m + (m === 1 ? ' minute' : ' minutes'));
+    if (!parts.length) parts.push('0 minutes');
+    return parts.join(' ');
+  }
+  function fmtNum(n) { return (Math.round(n * 10) / 10).toString(); }
+
+  /* ---------------- state ---------------- */
+  var storageOK = true;
+  var state = { sessions: [], goalHours: 10, examDate: '' };
+  var editingId = null;
+  var confValue = null;
+  var filters = { subject: '', from: '', to: '', q: '' };
+
+  function uid() { return 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+
+  function loadState() {
+    var raw = null;
+    try { raw = localStorage.getItem(STORE_KEY); }
+    catch (e) { storageOK = false; }
+    if (!raw) return false;
+    try {
+      var p = JSON.parse(raw);
+      if (!p || typeof p !== 'object') return false;
+      state.sessions = Array.isArray(p.sessions) ? p.sessions.filter(isValidSession) : [];
+      state.goalHours = (typeof p.goalHours === 'number' && p.goalHours > 0) ? p.goalHours : 10;
+      state.examDate = (typeof p.examDate === 'string' && parseISO(p.examDate)) ? p.examDate : '';
+      return true;
+    } catch (e) { return false; }
+  }
+
+  function isValidSession(s) {
+    return s && typeof s === 'object' &&
+      typeof s.id === 'string' &&
+      typeof s.date === 'string' && !!parseISO(s.date) &&
+      typeof s.subject === 'string' && s.subject.trim() !== '' &&
+      typeof s.minutes === 'number' && isFinite(s.minutes) && s.minutes > 0 &&
+      typeof s.confidence === 'number' && s.confidence >= 1 && s.confidence <= 5;
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORE_KEY, JSON.stringify({
+        sessions: state.sessions,
+        goalHours: state.goalHours,
+        examDate: state.examDate
+      }));
+      storageOK = true;
+      document.getElementById('storageWarn').classList.remove('show');
+      return true;
+    } catch (e) {
+      storageOK = false;
+      document.getElementById('storageWarn').classList.add('show');
+      return false;
+    }
+  }
+
+  function seedSample(force) {
+    if (!force && state.sessions.length) return;
+    var t = todayISO();
+    var rows = [
+      [0,  'Maths', 'Algebra', 45, 3],
+      [-1, 'English', 'Essay writing', 30, 4],
+      [-2, 'Maths', 'Geometry', 50, 3],
+      [-2, 'Computer Science', 'Loops', 40, 4],
+      [-3, 'History', 'Mughal empire', 25, 3],
+      [-4, 'Science', 'Chemical reactions', 40, 2],
+      [-5, 'English', 'Comprehension', 35, 3],
+      [-6, 'Maths', 'Fractions', 30, 2],
+      [-8, 'Science', 'Light and reflection', 45, 2],
+      [-9, 'Computer Science', 'HTML basics', 60, 4],
+      [-11, 'History', 'Freedom movement', 30, 2]
+    ];
+    state.sessions = rows.map(function (r) {
+      return {
+        id: uid(), date: shiftISO(t, r[0]), subject: r[1], topic: r[2],
+        minutes: r[3], confidence: r[4], createdAt: Date.now() - Math.abs(r[0]) * 1000
+      };
+    });
+    saveState();
+  }
+
+  /* ---------------- derived data ---------------- */
+  function weekRange() { var t = todayISO(); return { from: shiftISO(t, -6), to: t }; }
+  function inRange(s, from, to) { return s.date >= from && s.date <= to; }
+  function weekSessions() { var r = weekRange(); return state.sessions.filter(function (s) { return inRange(s, r.from, r.to); }); }
+  function sumMinutes(list) { return list.reduce(function (a, s) { return a + s.minutes; }, 0); }
+
+  function bySubject(list) {
+    var map = new Map();
+    list.forEach(function (s) {
+      var e = map.get(s.subject) || { subject: s.subject, minutes: 0, count: 0, confSum: 0 };
+      e.minutes += s.minutes; e.count += 1; e.confSum += s.confidence;
+      map.set(s.subject, e);
+    });
+    return Array.from(map.values()).map(function (e) {
+      e.avgConf = e.confSum / e.count;
+      return e;
+    });
+  }
+
+  function weakestSubject() {
+    var list = weekSessions();
+    var pool = bySubject(list);
+    if (!pool.length) pool = bySubject(state.sessions);
+    if (!pool.length) return null;
+    pool.sort(function (a, b) {
+      if (a.avgConf !== b.avgConf) return a.avgConf - b.avgConf;
+      if (a.minutes !== b.minutes) return a.minutes - b.minutes;
+      return a.subject.localeCompare(b.subject);
+    });
+    return pool[0];
+  }
+
+  function studyStreak() {
+    var dates = new Set(state.sessions.map(function (s) { return s.date; }));
+    var cursor = todayISO();
+    if (!dates.has(cursor)) {
+      cursor = shiftISO(cursor, -1);
+      if (!dates.has(cursor)) return 0;
+    }
+    var n = 0;
+    while (dates.has(cursor)) { n += 1; cursor = shiftISO(cursor, -1); }
+    return n;
+  }
+
+  /* ---------------- alerts ---------------- */
+  function buildAlerts() {
+    var out = [];
+    var t = todayISO();
+    var week = weekSessions();
+    var weekMin = sumMinutes(week);
+    var goalMin = Math.round(state.goalHours * 60);
+
+    if (!state.sessions.length) {
+      out.push({ kind: 'info', ico: '👋', html: 'No sessions yet. Log your first study session and your dashboard will come alive.' });
+      out.push({ kind: 'warn', ico: '🎯', html: 'Your weekly target is <strong>' + fmtHM(goalMin) + '</strong>. You can change it any time in Settings.' });
+      return out;
+    }
+
+    // 1. Neglected subjects (date based)
+    var lastBySubject = new Map();
+    state.sessions.forEach(function (s) {
+      var cur = lastBySubject.get(s.subject);
+      if (!cur || s.date > cur) lastBySubject.set(s.subject, s.date);
+    });
+    var neglected = [];
+    lastBySubject.forEach(function (lastDate, subject) {
+      var gap = dayDiff(lastDate, t);
+      if (gap !== null && gap >= 3) neglected.push({ subject: subject, gap: gap, lastDate: lastDate });
+    });
+    neglected.sort(function (a, b) { return b.gap - a.gap; });
+    neglected.slice(0, 3).forEach(function (n) {
+      out.push({
+        kind: 'warn', ico: '⏰',
+        html: 'You haven\u2019t studied <strong>' + escapeHtml(n.subject) + '</strong> for ' + n.gap + ' days (last on ' + shortDate(n.lastDate) + '). Time to revise it!'
+      });
+    });
+
+    // 2. Weekly target shortfall / surplus
+    if (weekMin < goalMin) {
+      out.push({
+        kind: 'info', ico: '🎯',
+        html: 'You\u2019re <strong>' + fmtHoursWords(goalMin - weekMin) + ' short</strong> of this week\u2019s target of ' + fmtHM(goalMin) + '.'
+      });
+    } else {
+      out.push({
+        kind: 'good', ico: '✅',
+        html: 'Weekly target reached: <strong>' + fmtHM(weekMin) + '</strong> logged against a goal of ' + fmtHM(goalMin) + '.'
+      });
+    }
+
+    // 3. Low confidence subject
+    var pool = bySubject(week).filter(function (e) { return e.count >= 1; });
+    if (pool.length) {
+      pool.sort(function (a, b) { return a.avgConf - b.avgConf; });
+      var low = pool[0];
+      if (low.avgConf <= 2.5) {
+        out.push({
+          kind: 'bad', ico: '📉',
+          html: '<strong>' + escapeHtml(low.subject) + '</strong> is your weakest subject: average confidence ' + fmtNum(low.avgConf) + '/5 across ' + low.count + ' session' + (low.count === 1 ? '' : 's') + ' this week. Schedule a revision block.'
+        });
+      }
+    }
+
+    // 4. Today / inactivity (date based)
+    var todayList = state.sessions.filter(function (s) { return s.date === t; });
+    if (!todayList.length) {
+      var lastAny = state.sessions.reduce(function (a, s) { return s.date > a ? s.date : a; }, '');
+      var gapAny = lastAny ? dayDiff(lastAny, t) : null;
+      out.push({
+        kind: 'info', ico: '📅',
+        html: gapAny && gapAny > 1
+          ? 'Nothing logged for ' + gapAny + ' days (last session on ' + shortDate(lastAny) + '). A 20-minute session today restarts your streak.'
+          : 'No session logged today yet. Even 20 minutes counts.'
+      });
+    }
+
+    // 5. Streak
+    var streak = studyStreak();
+    if (streak >= 3) {
+      out.push({ kind: 'good', ico: '🔥', html: '<strong>' + streak + '-day study streak</strong>. Keep it going.' });
+    }
+
+    // 6. Exam countdown
+    if (state.examDate) {
+      var left = dayDiff(t, state.examDate);
+      if (left !== null && left >= 0) {
+        out.push({
+          kind: left <= 7 ? 'warn' : 'info', ico: '📝',
+          html: left === 0 ? 'Exam day is today. Good luck!' : '<strong>' + left + ' day' + (left === 1 ? '' : 's') + '</strong> until your exam on ' + prettyDate(state.examDate) + '.'
+        });
+      }
+    }
+
+    return out;
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+    });
+  }
+
+  /* ---------------- coach ---------------- */
+  function buildCoach() {
+    var tips = [];
+    var week = weekSessions();
+    var weekMin = sumMinutes(week);
+    var goalMin = Math.round(state.goalHours * 60);
+    var daysLeft = 7;
+
+    if (!state.sessions.length) {
+      tips.push('Start with one 25-minute session today. Logging is the only habit that matters at first.');
+      return tips;
+    }
+
+    if (weekMin < goalMin) {
+      var remaining = goalMin - weekMin;
+      var perDay = Math.ceil(remaining / 3);
+      tips.push('You need ' + fmtHM(remaining) + ' more to hit your weekly goal. Three sessions of about ' + fmtHM(perDay) + ' over the next few days would do it.');
+    } else {
+      tips.push('Goal already met this week (' + fmtHM(weekMin) + '). Extra sessions now are pure revision bonus.');
+    }
+
+    var pool = bySubject(week).sort(function (a, b) { return a.avgConf - b.avgConf; });
+    if (pool.length && pool[0].avgConf < 3.5) {
+      tips.push('Book your next block for ' + pool[0].subject + ' — confidence is ' + fmtNum(pool[0].avgConf) + '/5. Re-do the topic you rated lowest first.');
+    }
+    var light = bySubject(week).sort(function (a, b) { return a.minutes - b.minutes; });
+    if (light.length > 1 && light[0].minutes < 60) {
+      tips.push(light[0].subject + ' got only ' + fmtHM(light[0].minutes) + ' this week. A single 40-minute session would even it out.');
+    }
+    var shortOnes = week.filter(function (s) { return s.minutes < 20; }).length;
+    if (shortOnes >= 2) {
+      tips.push('Several sessions were under 20 minutes. Two longer blocks beat five scattered ones for retention.');
+    }
+    var streak = studyStreak();
+    if (streak >= 3) tips.push('You are on a ' + streak + '-day streak. Log something small today to protect it.');
+    return tips.slice(0, 4);
+  }
+
+  /* ---------------- rendering ---------------- */
+  var ICONS = {
+    warn: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.5V12l3 2"/></svg>',
+    bad: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l6 6 4-4 7 7"/><path d="M20 16v-4h-4"/></svg>',
+    good: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.6 2.6L16 9.5"/></svg>',
+    info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/></svg>',
+    edit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9a2.1 2.1 0 0 0-3-3L5 17z"/><path d="M14.5 6.5l3 3"/></svg>',
+    del: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M9.5 7V5h5v2"/><path d="M6.5 7l.8 12.2A1.8 1.8 0 0 0 9.1 21h5.8a1.8 1.8 0 0 0 1.8-1.8L17.5 7"/></svg>'
+  };
+
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text !== undefined && text !== null) n.textContent = text;
+    return n;
+  }
+
+  function renderAll() {
+    renderKPIs();
+    renderProgress();
+    renderSubjectChart();
+    renderDailyChart();
+    renderAlerts();
+    renderCoach();
+    renderHistory();
+    renderSubjectOptions();
+    renderSettingsFields();
+    var weekMin = sumMinutes(weekSessions());
+    document.getElementById('headerBadge').textContent = 'This week: ' + fmtHM(weekMin);
+  }
+
+  function renderKPIs() {
+    var week = weekSessions();
+    var weekMin = sumMinutes(week);
+    document.getElementById('kpi7h').textContent = fmtHM(weekMin);
+    document.getElementById('kpi7sub').textContent = week.length + (week.length === 1 ? ' session' : ' sessions') +
+      (week.length ? ' · avg ' + fmtHM(weekMin / week.length) : '');
+
+    var goalMin = Math.round(state.goalHours * 60);
+    document.getElementById('kpiGoal').textContent = fmtHM(goalMin);
+    var left = goalMin - weekMin;
+    document.getElementById('kpiGoalSub').textContent = left > 0 ? fmtHM(left) + ' to go' : 'target reached';
+
+    var streak = studyStreak();
+    document.getElementById('kpiStreak').textContent = streak + (streak === 1 ? ' day' : ' days');
+    document.getElementById('kpiStreakSub').textContent = streak === 0 ? 'log today to start' : 'consecutive days studied';
+
+    var weak = weakestSubject();
+    if (weak) {
+      document.getElementById('kpiWeakest').textContent = weak.subject;
+      document.getElementById('kpiWeakestSub').textContent = 'confidence ' + fmtNum(weak.avgConf) + '/5 · ' + fmtHM(weak.minutes);
+    } else {
+      document.getElementById('kpiWeakest').textContent = '—';
+      document.getElementById('kpiWeakestSub').textContent = 'no sessions yet';
+    }
+  }
+
+  function renderProgress() {
+    var r = weekRange();
+    var weekMin = sumMinutes(weekSessions());
+    var goalMin = Math.round(state.goalHours * 60);
+    var pct = goalMin > 0 ? (weekMin / goalMin) * 100 : 0;
+    var shown = Math.min(100, Math.round(pct));
+    var fill = document.getElementById('progFill');
+    fill.style.width = Math.min(100, pct) + '%';
+    document.getElementById('progBar').classList.toggle('done', pct >= 100);
+    document.getElementById('progHours').textContent = fmtHM(weekMin);
+    document.getElementById('progOf').textContent = 'of ' + fmtHM(goalMin);
+    document.getElementById('progPct').textContent = Math.round(pct) + '%';
+    document.getElementById('weekRangeLabel').textContent = shortDate(r.from) + ' – ' + shortDate(r.to);
+    document.getElementById('progSub').textContent = weekMin === 0
+      ? 'No sessions logged in the last 7 days.'
+      : (weekMin >= goalMin
+        ? 'Target reached — ' + fmtHM(weekMin - goalMin) + ' over your goal. ' + (shown >= 100 ? '100%' : '') + ''
+        : fmtHM(goalMin - weekMin) + ' left to reach your ' + fmtHM(goalMin) + ' weekly target.');
+  }
+
+  function renderSubjectChart() {
+    var box = document.getElementById('subjectChart');
+    box.textContent = '';
+    var data = bySubject(weekSessions()).sort(function (a, b) { return b.minutes - a.minutes; });
+    if (!data.length) {
+      box.appendChild(el('div', 'empty', 'No sessions in the last 7 days yet — add one to see the chart.'));
+      return;
+    }
+    var max = data[0].minutes;
+    data.forEach(function (d) {
+      var row = el('div', 'bar-row');
+      row.appendChild(el('span', 'bar-label', d.subject));
+      var track = el('div', 'bar-track');
+      var f = el('div', 'bar-fill');
+      f.style.width = Math.max(3, (d.minutes / max) * 100) + '%';
+      track.appendChild(f);
+      row.appendChild(track);
+      row.appendChild(el('span', 'bar-val', fmtHM(d.minutes)));
+      box.appendChild(row);
+    });
+  }
+
+  function renderDailyChart() {
+    var box = document.getElementById('dailyChart');
+    box.textContent = '';
+    var t = todayISO();
+    var days = [];
+    for (var i = 6; i >= 0; i--) days.push(shiftISO(t, -i));
+    var totals = days.map(function (d) {
+      return sumMinutes(state.sessions.filter(function (s) { return s.date === d; }));
+    });
+    var max = Math.max.apply(null, totals.concat([60]));
+    days.forEach(function (d, idx) {
+      var col = el('div', 'dcol' + (d === t ? ' today' : ''));
+      var bar = el('div', 'dbar');
+      var h = totals[idx] === 0 ? 3 : Math.max(6, (totals[idx] / max) * 100);
+      bar.style.height = h + '%';
+      bar.title = shortDate(d) + ': ' + fmtHM(totals[idx]);
+      col.appendChild(el('div', 'dval', totals[idx] ? fmtHM(totals[idx]) : '–'));
+      col.appendChild(bar);
+      var dt = parseISO(d);
+      col.appendChild(el('div', 'dlab', d === t ? 'Today' : DOW[dt.getDay()]));
+      box.appendChild(col);
+    });
+  }
+
+  function renderAlerts() {
+    var box = document.getElementById('alerts');
+    box.textContent = '';
+    var list = buildAlerts();
+    list.forEach(function (a) {
+      var d = el('div', 'alert ' + a.kind);
+      var ic = el('span', 'ico');
+      ic.innerHTML = ICONS[a.kind] || ICONS.info;
+      d.appendChild(ic);
+      var body = el('div');
+      body.innerHTML = a.html; // built only from escaped user text + our own markup
+      d.appendChild(body);
+      box.appendChild(d);
+    });
+  }
+
+  function renderCoach() {
+    var box = document.getElementById('coach');
+    box.textContent = '';
+    var tips = buildCoach();
+    var ul = el('ul');
+    ul.style.margin = '0';
+    ul.style.paddingLeft = '20px';
+    ul.style.fontSize = '14px';
+    tips.forEach(function (t) {
+      var li = el('li', null, t);
+      li.style.marginBottom = '6px';
+      ul.appendChild(li);
+    });
+    box.appendChild(ul);
+  }
+
+  function sortedSessions(list) {
+    return list.slice().sort(function (a, b) {
+      if (a.date !== b.date) return a.date < b.date ? 1 : -1;
+      return (b.createdAt || 0) - (a.createdAt || 0);
+    });
+  }
+
+  function renderHistory() {
+    var box = document.getElementById('historyList');
+    box.textContent = '';
+    var list = sortedSessions(state.sessions.filter(function (s) {
+      if (filters.subject && s.subject !== filters.subject) return false;
+      if (filters.from && s.date < filters.from) return false;
+      if (filters.to && s.date > filters.to) return false;
+      if (filters.q) {
+        var q = filters.q.toLowerCase();
+        if ((s.subject + ' ' + (s.topic || '')).toLowerCase().indexOf(q) === -1) return false;
+      }
+      return true;
+    }));
+
+    var totalMin = sumMinutes(list);
+    document.getElementById('historyCount').textContent = list.length === 0
+      ? 'No sessions match these filters.'
+      : list.length + (list.length === 1 ? ' session' : ' sessions') + ' · ' + fmtHM(totalMin) + ' total';
+
+    if (!list.length) {
+      var li = el('li', 'empty', state.sessions.length ? 'Try clearing the filters.' : 'Nothing saved yet. Log your first session.');
+      box.appendChild(li);
+      return;
+    }
+
+    list.forEach(function (s) {
+      var li = el('li', 'item');
+      li.appendChild(el('div', 'dot'));
+      var main = el('div', 'main');
+      var l1 = el('div', 'line1');
+      l1.appendChild(el('span', 'subj', s.subject));
+      if (s.topic) l1.appendChild(el('span', 'topic', '· ' + s.topic));
+      main.appendChild(l1);
+      var meta = el('div', 'meta');
+      meta.appendChild(el('span', null, prettyDate(s.date)));
+      meta.appendChild(el('span', 'mins', fmtHM(s.minutes)));
+      var dots = el('span', 'confdots', '●●●●●'.slice(0, s.confidence) + '○○○○○'.slice(0, 5 - s.confidence));
+      meta.appendChild(dots);
+      meta.appendChild(el('span', null, 'conf ' + s.confidence + '/5'));
+      main.appendChild(meta);
+      li.appendChild(main);
+
+      var acts = el('div', 'acts');
+      var eb = el('button', 'icon-btn');
+      eb.innerHTML = ICONS.edit;
+      eb.type = 'button'; eb.title = 'Edit'; eb.setAttribute('aria-label', 'Edit ' + s.subject + ' on ' + s.date);
+      eb.addEventListener('click', function () { startEdit(s.id); });
+      var db = el('button', 'icon-btn del');
+      db.innerHTML = ICONS.del;
+      db.type = 'button'; db.title = 'Delete'; db.setAttribute('aria-label', 'Delete ' + s.subject + ' on ' + s.date);
+      db.addEventListener('click', function () { deleteSession(s.id); });
+      acts.appendChild(eb); acts.appendChild(db);
+      li.appendChild(acts);
+      box.appendChild(li);
+    });
+  }
+
+  function renderSubjectOptions() {
+    var sel = document.getElementById('fSubject');
+    var current = sel.value;
+    sel.textContent = '';
+    var all = el('option', null, 'All subjects');
+    all.value = '';
+    sel.appendChild(all);
+    var names = Array.from(new Set(state.sessions.map(function (s) { return s.subject; }))).sort();
+    names.forEach(function (n) {
+      var o = el('option', null, n);
+      o.value = n;
+      sel.appendChild(o);
+    });
+    sel.value = names.indexOf(current) !== -1 ? current : '';
+
+    var dl = document.getElementById('subjectOptions');
+    var have = new Set(Array.from(dl.options).map(function (o) { return o.value; }));
+    names.forEach(function (n) {
+      if (!have.has(n)) {
+        var o = document.createElement('option');
+        o.value = n;
+        dl.appendChild(o);
+      }
+    });
+  }
+
+  function renderSettingsFields() {
+    var g = document.getElementById('goalInput');
+    if (document.activeElement !== g) g.value = String(state.goalHours);
+    var e = document.getElementById('examDate');
+    if (document.activeElement !== e) e.value = state.examDate || '';
+    var d = document.getElementById('date');
+    if (!d.value) d.value = todayISO();
+  }
+
+  /* ---------------- form ---------------- */
+  function setErr(id, msg) {
+    var e = document.getElementById('err-' + id);
+    if (!e) return;
+    e.textContent = msg || '';
+    e.classList.toggle('show', !!msg);
+    var field = document.getElementById(id);
+    if (field) {
+      if (msg) field.setAttribute('aria-invalid', 'true');
+      else field.removeAttribute('aria-invalid');
+    }
+  }
+
+  function clearErrors() {
+    ['date', 'subject', 'topic', 'minutes', 'confidence'].forEach(function (k) { setErr(k, ''); });
+    var fm = document.getElementById('formMsg');
+    fm.textContent = '';
+    fm.classList.remove('show');
+  }
+
+  function setConf(v) {
+    confValue = v;
+    Array.prototype.forEach.call(document.querySelectorAll('#confGroup button'), function (b) {
+      b.setAttribute('aria-pressed', String(Number(b.dataset.v) === v));
+    });
+    if (v) setErr('confidence', '');
+  }
+
+  function readForm() {
+    return {
+      date: document.getElementById('date').value.trim(),
+      subject: document.getElementById('subject').value.trim().replace(/\s+/g, ' '),
+      topic: document.getElementById('topic').value.trim().replace(/\s+/g, ' '),
+      minutesRaw: document.getElementById('minutes').value.trim(),
+      confidence: confValue
+    };
+  }
+
+  function validate(v) {
+    var errs = {};
+    var today = todayISO();
+
+    if (!v.date) errs.date = 'Date is required.';
+    else if (!parseISO(v.date)) errs.date = 'Enter a real date, for example 2026-12-12.';
+    else if (v.date > today) errs.date = 'Future dates are not allowed.';
+    else if (v.date < '2000-01-01') errs.date = 'Pick a date in this century.';
+
+    if (!v.subject) errs.subject = 'Subject is required.';
+    else if (v.subject.length > 40) errs.subject = 'Keep the subject under 40 characters.';
+
+    if (v.topic.length > 60) errs.topic = 'Keep the topic under 60 characters.';
+
+    if (v.minutesRaw === '') errs.minutes = 'Minutes are required.';
+    else if (!/^\d+$/.test(v.minutesRaw)) errs.minutes = 'Use a whole number of minutes, like 45.';
+    else {
+      var m = Number(v.minutesRaw);
+      if (!isFinite(m) || m <= 0) errs.minutes = 'Minutes must be greater than 0.';
+      else if (m > 1440) errs.minutes = 'A single session cannot be longer than 1440 minutes (24 hours).';
+    }
+
+    if (!v.confidence) errs.confidence = 'Pick a confidence from 1 to 5.';
+    return errs;
+  }
+
+  function handleSubmit(e) {
+    e.preventDefault();
+    clearErrors();
+    var v = readForm();
+    var errs = validate(v);
+
+    var keys = Object.keys(errs);
+    if (keys.length) {
+      keys.forEach(function (k) { setErr(k, errs[k]); });
+      var first = document.getElementById(keys[0]);
+      if (first && first.focus) first.focus();
+      var fm = document.getElementById('formMsg');
+      fm.textContent = 'Please fix ' + (keys.length === 1 ? 'the highlighted field' : 'the ' + keys.length + ' highlighted fields') + ' before saving.';
+      fm.classList.add('show');
+      return;
+    }
+
+    var payload = {
+      date: v.date,
+      subject: v.subject,
+      topic: v.topic,
+      minutes: Number(v.minutesRaw),
+      confidence: Number(v.confidence)
+    };
+
+    if (editingId) {
+      var i = state.sessions.findIndex(function (s) { return s.id === editingId; });
+      if (i !== -1) {
+        state.sessions[i] = Object.assign({}, state.sessions[i], payload);
+      }
+      editingId = null;
+      stopEditing();
+      saveState();
+      renderAll();
+      flash('Session updated. Dashboard, charts and alerts are refreshed.');
+      showView('history');
+      return;
+    }
+
+    state.sessions.push(Object.assign({ id: uid(), createdAt: Date.now() }, payload));
+    saveState();
+    renderAll();
+
+    var fm2 = document.getElementById('formMsg');
+    fm2.style.color = 'var(--ok)';
+    fm2.textContent = 'Saved: ' + payload.subject + ' · ' + fmtHM(payload.minutes) + ' on ' + shortDate(payload.date) + '.';
+    fm2.classList.add('show');
+    setTimeout(function () { fm2.style.color = ''; }, 2500);
+
+    document.getElementById('subject').value = '';
+    document.getElementById('topic').value = '';
+    document.getElementById('minutes').value = '';
+    document.getElementById('date').value = todayISO();
+    setConf(null);
+    document.getElementById('subject').focus();
+  }
+
+  function flash(msg) {
+    var fm = document.getElementById('formMsg');
+    fm.style.color = 'var(--ok)';
+    fm.textContent = msg;
+    fm.classList.add('show');
+  }
+
+  function startEdit(id) {
+    var s = state.sessions.find(function (x) { return x.id === id; });
+    if (!s) return;
+    editingId = id;
+    document.getElementById('formTitle').textContent = 'Edit session';
+    document.getElementById('editingBanner').classList.add('show');
+    document.getElementById('cancelEdit').hidden = false;
+    document.getElementById('saveBtn').textContent = 'Save changes';
+    document.getElementById('date').value = s.date;
+    document.getElementById('subject').value = s.subject;
+    document.getElementById('topic').value = s.topic || '';
+    document.getElementById('minutes').value = String(s.minutes);
+    setConf(s.confidence);
+    clearErrors();
+    showView('log');
+    document.getElementById('subject').focus();
+  }
+
+  function stopEditing() {
+    editingId = null;
+    document.getElementById('formTitle').textContent = 'Add a study session';
+    document.getElementById('editingBanner').classList.remove('show');
+    document.getElementById('cancelEdit').hidden = true;
+    document.getElementById('saveBtn').textContent = 'Save session';
+    document.getElementById('date').value = todayISO();
+    document.getElementById('subject').value = '';
+    document.getElementById('topic').value = '';
+    document.getElementById('minutes').value = '';
+    setConf(null);
+    clearErrors();
+  }
+
+  function deleteSession(id) {
+    var s = state.sessions.find(function (x) { return x.id === id; });
+    if (!s) return;
+    var ok = window.confirm('Delete this session?\n\n' + s.subject + (s.topic ? ' · ' + s.topic : '') + ' · ' + fmtHM(s.minutes) + ' on ' + prettyDate(s.date));
+    if (!ok) return;
+    state.sessions = state.sessions.filter(function (x) { return x.id !== id; });
+    if (editingId === id) stopEditing();
+    saveState();
+    renderAll();
+  }
+
+  /* ---------------- view switching ---------------- */
+  function showView(name) {
+    ['dashboard', 'log', 'history', 'settings'].forEach(function (v) {
+      var sec = document.getElementById('view-' + v);
+      var tab = document.getElementById('tab-' + v);
+      var on = v === name;
+      sec.hidden = !on;
+      tab.setAttribute('aria-selected', String(on));
+    });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  /* ---------------- timer ---------------- */
+  var timer = { total: 25 * 60, left: 25 * 60, running: false, id: null };
+  function paintClock() {
+    var m = Math.floor(timer.left / 60), s = timer.left % 60;
+    document.getElementById('clock').textContent = pad2(m) + ':' + pad2(s);
+    document.getElementById('timerStart').textContent = timer.running ? 'Pause' : (timer.left === timer.total ? 'Start' : 'Resume');
+  }
+  function tick() {
+    timer.left -= 1;
+    if (timer.left <= 0) {
+      timer.left = 0; timer.running = false;
+      clearInterval(timer.id); timer.id = null;
+      paintClock();
+      document.getElementById('timerNote').textContent = 'Session complete. Opening the log form with 25 minutes filled in.';
+      document.getElementById('minutes').value = '25';
+      showView('log');
+      return;
+    }
+    paintClock();
+  }
+  function toggleTimer() {
+    if (timer.running) {
+      timer.running = false;
+      clearInterval(timer.id); timer.id = null;
+      document.getElementById('timerNote').textContent = 'Paused at ' + document.getElementById('clock').textContent + '.';
+    } else {
+      if (timer.left <= 0) timer.left = timer.total;
+      timer.running = true;
+      timer.id = setInterval(tick, 1000);
+      document.getElementById('timerNote').textContent = 'Focusing… the timer keeps running while you browse the app.';
+    }
+    paintClock();
+  }
+  function resetTimer() {
+    timer.running = false;
+    if (timer.id) { clearInterval(timer.id); timer.id = null; }
+    timer.left = timer.total;
+    paintClock();
+    document.getElementById('timerNote').textContent = 'Study for 25 minutes, then log the session so your dashboard stays accurate.';
+  }
+
+  /* ---------------- settings & data ---------------- */
+  function saveSettings() {
+    var g = document.getElementById('goalInput');
+    var raw = g.value.trim();
+    var err = document.getElementById('err-goal');
+    err.classList.remove('show');
+    var n = Number(raw);
+    if (raw === '' || !isFinite(n) || n <= 0 || n > 80) {
+      err.textContent = 'Enter a target between 1 and 80 hours.';
+      err.classList.add('show');
+      return;
+    }
+    state.goalHours = Math.round(n * 2) / 2;
+    var ex = document.getElementById('examDate').value;
+    state.examDate = (ex && parseISO(ex)) ? ex : '';
+    saveState();
+    renderAll();
+    var dm = document.getElementById('dataMsg');
+    dm.style.color = 'var(--ok)';
+    dm.textContent = 'Settings saved. Weekly target is now ' + fmtHM(Math.round(state.goalHours * 60)) + '.';
+    dm.classList.add('show');
+    setTimeout(function () { dm.style.color = ''; }, 2500);
+  }
+
+  function exportData() {
+    var blob = new Blob([JSON.stringify({ sessions: state.sessions, goalHours: state.goalHours, examDate: state.examDate }, null, 2)], { type: 'application/json' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = 'studysprint-backup-' + todayISO() + '.json';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  }
+
+  function importData(file) {
+    var dm = document.getElementById('dataMsg');
+    var reader = new FileReader();
+    reader.onload = function () {
+      try {
+        var p = JSON.parse(String(reader.result));
+        var list = Array.isArray(p) ? p : (p && Array.isArray(p.sessions) ? p.sessions : null);
+        if (!list) throw new Error('No sessions array found');
+        var good = list.filter(isValidSession).map(function (s) {
+          return { id: s.id || uid(), date: s.date, subject: String(s.subject).slice(0, 40), topic: String(s.topic || '').slice(0, 60), minutes: Math.round(s.minutes), confidence: Math.round(s.confidence), createdAt: s.createdAt || Date.now() };
+        });
+        if (!good.length) throw new Error('No valid sessions in that file');
+        state.sessions = good;
+        if (p && typeof p.goalHours === 'number' && p.goalHours > 0) state.goalHours = p.goalHours;
+        if (p && typeof p.examDate === 'string' && parseISO(p.examDate)) state.examDate = p.examDate;
+        saveState();
+        renderAll();
+        dm.style.color = 'var(--ok)';
+        dm.textContent = 'Imported ' + good.length + ' session' + (good.length === 1 ? '' : 's') + '.';
+        dm.classList.add('show');
+      } catch (e2) {
+        dm.style.color = 'var(--bad)';
+        dm.textContent = 'Could not import that file: ' + e2.message;
+        dm.classList.add('show');
+      }
+    };
+    reader.onerror = function () {
+      dm.style.color = 'var(--bad)';
+      dm.textContent = 'Could not read that file.';
+      dm.classList.add('show');
+    };
+    reader.readAsText(file);
+  }
+
+  /* ---------------- wiring ---------------- */
+  function init() {
+    document.getElementById('buildStamp').textContent = BUILD;
+
+    var loaded = loadState();
+    if (!loaded) { seedSample(false); }
+    if (!storageOK) document.getElementById('storageWarn').classList.add('show');
+
+    // tabs
+    Array.prototype.forEach.call(document.querySelectorAll('.tab'), function (t) {
+      t.addEventListener('click', function () { showView(t.dataset.view); });
+    });
+
+    // form
+    document.getElementById('entryForm').addEventListener('submit', handleSubmit);
+    document.getElementById('cancelEdit').addEventListener('click', function () { stopEditing(); showView('history'); });
+    document.getElementById('fillToday').addEventListener('click', function () {
+      document.getElementById('date').value = todayISO();
+      setErr('date', '');
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('#confGroup button'), function (b) {
+      b.addEventListener('click', function () { setConf(Number(b.dataset.v)); });
+    });
+    var dateInput = document.getElementById('date');
+    dateInput.max = todayISO();
+    dateInput.value = todayISO();
+
+    // filters
+    document.getElementById('fSubject').addEventListener('change', function (e) { filters.subject = e.target.value; renderHistory(); });
+    document.getElementById('fFrom').addEventListener('change', function (e) { filters.from = e.target.value; renderHistory(); });
+    document.getElementById('fTo').addEventListener('change', function (e) { filters.to = e.target.value; renderHistory(); });
+    document.getElementById('fQ').addEventListener('input', function (e) { filters.q = e.target.value.trim(); renderHistory(); });
+    document.getElementById('clearFilters').addEventListener('click', function () {
+      filters = { subject: '', from: '', to: '', q: '' };
+      document.getElementById('fSubject').value = '';
+      document.getElementById('fFrom').value = '';
+      document.getElementById('fTo').value = '';
+      document.getElementById('fQ').value = '';
+      renderHistory();
+    });
+
+    // settings
+    document.getElementById('goalSave').addEventListener('click', saveSettings);
+    document.getElementById('exportBtn').addEventListener('click', exportData);
+    document.getElementById('importBtn').addEventListener('click', function () { document.getElementById('importFile').click(); });
+    document.getElementById('importFile').addEventListener('change', function (e) {
+      if (e.target.files && e.target.files[0]) importData(e.target.files[0]);
+      e.target.value = '';
+    });
+    document.getElementById('loadSample').addEventListener('click', function () {
+      if (state.sessions.length && !window.confirm('Replace your current sessions with the fictional sample data?')) return;
+      seedSample(true);
+      renderAll();
+      var dm = document.getElementById('dataMsg');
+      dm.style.color = 'var(--ok)';
+      dm.textContent = 'Sample data loaded: 11 fictional sessions.';
+      dm.classList.add('show');
+    });
+    document.getElementById('clearAll').addEventListener('click', function () {
+      if (!state.sessions.length) return;
+      if (!window.confirm('Delete all ' + state.sessions.length + ' sessions? This cannot be undone.')) return;
+      state.sessions = [];
+      saveState();
+      renderAll();
+      var dm = document.getElementById('dataMsg');
+      dm.style.color = 'var(--ok)';
+      dm.textContent = 'All sessions deleted.';
+      dm.classList.add('show');
+    });
+
+    // timer
+    document.getElementById('timerStart').addEventListener('click', toggleTimer);
+    document.getElementById('timerReset').addEventListener('click', resetTimer);
+    paintClock();
+
+    renderAll();
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+</script>
+</body>
+</html>
