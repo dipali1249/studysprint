@@ -6,8 +6,8 @@ a weekly study-hours goal.
 
 **No login. No server. No tracking.** Everything is saved in your own browser.
 
-- **Live app:** `<!-- add your live link here, e.g. https://<your-username>.github.io/studysprint/ -->`
-- **Repository:** `<!-- add your public GitHub repo link here -->`
+- **Live app:** https://dipali1249.github.io/studysprint/ *(works once GitHub Pages is enabled — see Run it)*
+- **Repository:** https://github.com/dipali1249/studysprint
 - **Demo video (2–3 min):** `<!-- add your unlisted YouTube / Drive link here -->`
 
 ---
