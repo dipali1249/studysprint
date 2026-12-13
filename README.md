@@ -198,7 +198,7 @@ Test the live link in a private/incognito window to confirm it opens without a l
 
 ## Tested behaviour
 
-Checked in headless Chromium against a served copy of `index.html`, 118 assertions, no console errors:
+Checked in headless Chromium against a served copy of `index.html`, 120 assertions, no console errors:
 
 - Seeded week total `4h 55m`, goal `10h`, streak `7 days`, weakest subject `Science`, progress `49%`.
 - Empty submit flags all four required fields; future date, negative minutes and a pre-2000 date are
@@ -210,6 +210,8 @@ Checked in headless Chromium against a served copy of `index.html`, 118 assertio
 - Search for "maths" returns 3 rows; a From-date filter returns 4; clearing restores 13.
 - Deleting the session restores the earlier totals; 12 rows remain.
 - Changing the goal to 6h recalculates the progress bar and the shortfall alert ("35 minutes short").
+- The header wordmark sits beside the book logo (checked by element geometry) and the old tagline is
+  gone from the DOM.
 - Home card order is Exam countdown › Progress this week › Smart alerts (checked by DOM position).
 - Exam countdown: empty state before a date is set; with an exam 3 days away at 09:30 it reads
   `02 : 16 : 23 : 49`, matching the real time remaining within 0.5 s, and the seconds tick each second.
@@ -249,4 +251,4 @@ Checked in headless Chromium against a served copy of `index.html`, 118 assertio
   buttons.
 - If a browser blocks local storage (some private windows), the app shows a warning banner instead of
   failing silently.
-- Build stamp: `v1.8 · build 13 Dec 2026`, shown in the footer of the app.
+- Build stamp: `v1.9 · build 13 Dec 2026`, shown in the footer of the app.

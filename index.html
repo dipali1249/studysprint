@@ -34,8 +34,7 @@
   header.top .wrap{padding-bottom:0;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
   .logo{width:40px;height:40px;border-radius:12px;background:rgba(255,255,255,.18);display:grid;place-items:center;flex:none}
   .logo svg{width:22px;height:22px;display:block;color:#fff}
-  .brandname{font-size:20px;font-weight:700}
-  .tagline{font-size:13px;opacity:.85;margin-top:2px}
+  .brandname{font-size:20px;font-weight:700;white-space:nowrap}
   .header-badge{margin-left:auto;background:rgba(255,255,255,.16);border-radius:999px;padding:6px 12px;font-size:12px;font-weight:600;white-space:nowrap}
 
   /* ---------- tabs ---------- */
@@ -268,10 +267,7 @@
     <div class="logo" aria-hidden="true">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H10a2 2 0 0 1 2 2v13a1.6 1.6 0 0 0-1.6-1.6H4z"/><path d="M20 5.5A1.5 1.5 0 0 0 18.5 4H14a2 2 0 0 0-2 2v13a1.6 1.6 0 0 1 1.6-1.6H20z"/></svg>
     </div>
-    <div>
-      <div class="brandname">StudySprint</div>
-      <div class="tagline">Smart study planner · log sessions, spot weak subjects, hit your weekly goal</div>
-    </div>
+    <div class="brandname">StudySprint</div>
     <div class="header-badge" id="headerBadge">This week: 0h 0m</div>
   </div>
 </header>
@@ -749,7 +745,7 @@
   'use strict';
 
   var STORE_KEY = 'studysprint.v1';
-  var BUILD = 'v1.8 · build 13 Dec 2026';
+  var BUILD = 'v1.9 · build 13 Dec 2026';
 
   /* ---------------- date helpers ---------------- */
   function pad2(n) { return String(n).padStart(2, '0'); }
