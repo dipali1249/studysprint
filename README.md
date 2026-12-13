@@ -73,12 +73,15 @@ Log the marks you actually get, per subject, and watch the trend:
   zero or less, a total above 1000, and marks higher than the total.
 - **Per-subject performance** — average score as a percentage, colour-banded green (≥75%), amber
   (50–74%) and red (<50%), so a weak subject is obvious at a glance.
-- **Score trend** — your last 8 exams as columns, oldest to newest, with the same colour bands.
+- **Score trend** — a line chart of your last 8 exams, oldest to newest: a blue line with a filled
+  point per exam, horizontal gridlines, numbered y-axis ticks and dates along the x-axis. Hovering a
+  point shows the subject, exam name, marks and percentage. It is inline SVG drawn at the container's
+  real pixel width (so text stays crisp), redrawn on resize and when the tab opens.
 - **KPIs** — exams logged, average score, best subject, and the subject that needs work.
 - **Saved scores** — newest first, each with its percentage pill and edit/delete buttons; charts, KPIs
   and the Home graph update immediately.
-- **On Home** — an *Exam performance* card repeats the per-subject graph with "average 76% across 9
-  exams", plus a button that opens the Exam tab.
+- **On Home** — an *Exam performance* card shows the same score line chart, compact, captioned
+  "average 76% across 9 exams", with a button that opens the Exam tab.
 
 ### Bonus features
 
@@ -196,7 +199,7 @@ Test the live link in a private/incognito window to confirm it opens without a l
 
 ## Tested behaviour
 
-Checked in headless Chromium against a served copy of `index.html`, 114 assertions, no console errors:
+Checked in headless Chromium against a served copy of `index.html`, 119 assertions, no console errors:
 
 - Seeded week total `4h 55m`, goal `10h`, streak `7 days`, weakest subject `Science`, progress `49%`.
 - Empty submit flags all four required fields; future date, negative minutes and a pre-2000 date are
@@ -224,11 +227,14 @@ Checked in headless Chromium against a served copy of `index.html`, 114 assertio
   it "Revised 1×"; deleting that session reverts it to Covered; deleting the Statistics topic drops the
   count to 18, and the syllabus survives a reload.
 - Exam tab sits fourth, after Coach. The sample data loads 9 fictional exam scores: average 76%, best
-  Computer Science (88%), needs work History (42%), 5 bars in the subject chart, 8 columns in the trend.
+  Computer Science (88%), needs work History (42%), 5 bars in the subject chart, 8 points on the trend
+  line.
   Adding Physics 45/50 moves the average to 77%; editing it to 25/50 gives 73%; deleting it restores
   76%. Marks above the total, a zero total and a future date are each rejected; scores survive a reload.
   High scores render green (`rgb(15,138,77)`) and low scores red (`rgb(185,28,28)`) — checked from the
-  computed style, not just the class name.
+  computed style, not just the class name. The trend line is checked as a `rgb(47,79,179)` polyline with
+  2.6px stroke, 5 gridlines, numbered y ticks (30…100) and date labels; the SVG's viewBox width equals
+  its drawn width, so nothing is squashed. Home shows the same line chart.
 - Alerts tab lists all 5 alerts while the Dashboard shows the 2 most serious; the tab badge equals the
   full count; "See all alerts" opens the Alerts tab. Coach tab lists 4 tips and a 6-row stats table.
 
@@ -242,4 +248,4 @@ Checked in headless Chromium against a served copy of `index.html`, 114 assertio
   buttons.
 - If a browser blocks local storage (some private windows), the app shows a warning banner instead of
   failing silently.
-- Build stamp: `v1.6 · build 13 Dec 2026`, shown in the footer of the app.
+- Build stamp: `v1.7 · build 13 Dec 2026`, shown in the footer of the app.

@@ -184,17 +184,13 @@
   .btn.sm{padding:8px 12px;min-height:38px;font-size:13.5px}
 
   /* ---------- exam performance ---------- */
-  .tbar{background:linear-gradient(180deg,#8b5cf6,#6366f1)}
-  .bar-fill.good,.tbar.good{background:linear-gradient(90deg,#0f8a4d,#34c47c)}
-  .bar-fill.mid,.tbar.mid{background:linear-gradient(90deg,#b45309,#f59e0b)}
-  .bar-fill.low,.tbar.low{background:linear-gradient(90deg,#b91c1c,#ef4444)}
-  .trend{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px;align-items:end;overflow-x:auto;padding-bottom:2px}
-  .tcol{display:flex;flex-direction:column;align-items:center;min-width:0}
-  .tval{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums;margin-bottom:4px}
-  .tslot{height:96px;display:flex;align-items:flex-end;width:100%;max-width:48px}
-  .tbar{width:100%;border-radius:6px 6px 3px 3px;min-height:3px}
-  .tlab{font-size:10.5px;color:var(--muted);margin-top:5px;white-space:nowrap}
-  .tsub{font-size:10px;color:var(--muted);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .bar-fill.good{background:linear-gradient(90deg,#0f8a4d,#34c47c)}
+  .bar-fill.mid{background:linear-gradient(90deg,#b45309,#f59e0b)}
+  .bar-fill.low{background:linear-gradient(90deg,#b91c1c,#ef4444)}
+  .linechart{display:block;width:100%;height:auto;overflow:visible}
+  .linechart text{font-family:inherit}
+  .trend-dot{transition:r .15s ease}
+  .trend-dot:hover{r:6.2}
   .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:12px}
   .legend i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px}
   .dot-good{background:#0f8a4d}.dot-mid{background:#f59e0b}.dot-low{background:#b91c1c}
@@ -387,7 +383,7 @@
     <div class="card">
       <div class="card-head">
         <h2>Exam performance</h2>
-        <span class="hint" id="homePerfHint">average score by subject</span>
+        <span class="hint" id="homePerfHint">percentage over your last exams</span>
       </div>
       <div id="homePerf"></div>
       <div style="margin-top:12px">
@@ -530,7 +526,7 @@
     </div>
 
     <div class="card">
-      <div class="card-head"><h2>Score trend</h2><span class="hint">your last 8 exams, oldest to newest</span></div>
+      <div class="card-head"><h2>Score trend</h2><span class="hint">percentage of total marks · last 8 exams, oldest to newest</span></div>
       <div id="examTrendChart"></div>
     </div>
 
@@ -775,7 +771,7 @@
   'use strict';
 
   var STORE_KEY = 'studysprint.v1';
-  var BUILD = 'v1.6 · build 13 Dec 2026';
+  var BUILD = 'v1.7 · build 13 Dec 2026';
 
   /* ---------------- date helpers ---------------- */
   function pad2(n) { return String(n).padStart(2, '0'); }
@@ -1545,50 +1541,113 @@
     document.getElementById('exWeakSub').textContent = 'average ' + Math.round(weak.avg) + '% · ' + weak.count + (weak.count === 1 ? ' exam' : ' exams');
   }
 
+  function niceStep(raw) {
+    var cands = [1, 2, 5, 10, 20, 25, 50];
+    for (var i = 0; i < cands.length; i++) { if (raw <= cands[i]) return cands[i]; }
+    return 50;
+  }
+
+  // line chart: percentage of total marks over time, with gridlines, axis ticks and point markers
+  function trendSVG(list, width, height, showLabels, divisions) {
+    var padL = 32, padR = 14, padT = 12, padB = showLabels ? 30 : 8;
+    var vals = list.map(pctOf);
+    var lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals);
+    if (hi - lo < 4) { var mid = (hi + lo) / 2; lo = mid - 2; hi = mid + 2; }
+    var step = niceStep((hi - lo) / (divisions || 5));
+    var yMin = Math.max(0, Math.floor((lo - (hi - lo) * 0.12) / step) * step);
+    var yMax = Math.min(100, Math.ceil((hi + (hi - lo) * 0.12) / step) * step);
+    if (yMax - yMin < step * 2) yMax = Math.min(100, yMin + step * 2);
+    if (yMax <= hi) yMax = Math.min(100, hi + step);
+
+    var innerW = Math.max(40, width - padL - padR);
+    var innerH = Math.max(40, height - padT - padB);
+    var xAt = function (i) { return list.length === 1 ? padL + innerW / 2 : padL + (innerW * i) / (list.length - 1); };
+    var yAt = function (v) { return padT + innerH - ((v - yMin) / (yMax - yMin)) * innerH; };
+
+    var svg = '<svg class="linechart" viewBox="0 0 ' + width + ' ' + height + '" width="100%" height="' + height +
+      '" role="img" aria-label="Exam scores as a percentage, oldest to newest">';
+
+    // horizontal gridlines and y-axis labels
+    for (var v = yMin; v <= yMax + 0.001; v += step) {
+      var y = yAt(v);
+      svg += '<line x1="' + padL + '" y1="' + y.toFixed(1) + '" x2="' + (width - padR) + '" y2="' + y.toFixed(1) +
+        '" stroke="#e4e6f0" stroke-width="1"/>';
+      svg += '<text x="' + (padL - 7) + '" y="' + (y + 3.5).toFixed(1) +
+        '" text-anchor="end" font-size="10.5" fill="#5c6178">' + Math.round(v) + '</text>';
+    }
+    // baseline
+    svg += '<line x1="' + padL + '" y1="' + (padT + innerH).toFixed(1) + '" x2="' + (width - padR) + '" y2="' +
+      (padT + innerH).toFixed(1) + '" stroke="#d6d9e6" stroke-width="1"/>';
+
+    // the line itself
+    var pts = list.map(function (x, i) { return xAt(i).toFixed(1) + ',' + yAt(pctOf(x)).toFixed(1); });
+    svg += '<polyline class="trend-line" points="' + pts.join(' ') +
+      '" fill="none" stroke="#2f4fb3" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>';
+
+    // markers
+    list.forEach(function (x, i) {
+      var pct = pctOf(x);
+      var title = x.subject + (x.name ? ' · ' + x.name : '') + ' · ' + shortDate(x.date) +
+        ' · ' + x.score + '/' + x.outOf + ' (' + Math.round(pct) + '%)';
+      svg += '<circle class="trend-dot" cx="' + xAt(i).toFixed(1) + '" cy="' + yAt(pct).toFixed(1) +
+        '" r="4.6" fill="#2f4fb3"><title>' + escapeHtml(title) + '</title></circle>';
+    });
+
+    // x-axis labels, thinned out when they would collide
+    if (showLabels) {
+      var per = Math.floor(innerW / Math.max(list.length, 1));
+      var every = Math.max(1, Math.ceil(46 / Math.max(per, 1)));
+      var idxs = [];
+      for (var k = 0; k < list.length; k += every) idxs.push(k);
+      var last = list.length - 1;
+      if (idxs[idxs.length - 1] !== last) {
+        if (idxs.length && (last - idxs[idxs.length - 1]) * per < 44) idxs.pop();
+        idxs.push(last);
+      }
+      list.forEach(function (x, i) {
+        if (idxs.indexOf(i) === -1) return;
+        svg += '<text x="' + xAt(i).toFixed(1) + '" y="' + (height - 10) +
+          '" text-anchor="middle" font-size="10.5" fill="#5c6178">' + escapeHtml(shortDate(x.date)) + '</text>';
+      });
+    }
+
+    return svg + '</svg>';
+  }
+
+  function renderTrendInto(box, list, height, showLabels, emptyText, divisions) {
+    box.textContent = '';
+    if (!list.length) {
+      box.appendChild(el('div', 'empty', emptyText));
+      return;
+    }
+    var width = Math.max(240, Math.floor(box.getBoundingClientRect().width || box.clientWidth || 320));
+    box.innerHTML = trendSVG(list, width, height, showLabels, divisions);
+  }
+
+  function recentExams(n) {
+    return sortedExams(state.exams).slice(0, n).reverse();
+  }
+
   function renderExamCharts() {
     perfBars(document.getElementById('examPerfChart'), bySubjectExam(state.exams),
       'No exam scores yet. Add your first score above and the chart will appear.');
-
-    var box = document.getElementById('examTrendChart');
-    box.textContent = '';
-    var recent = sortedExams(state.exams).slice(0, 8).reverse();
-    if (!recent.length) {
-      box.appendChild(el('div', 'empty', 'Your score trend appears once you save an exam score.'));
-      return;
-    }
-    var wrap = el('div', 'trend');
-    recent.forEach(function (x) {
-      var pct = pctOf(x);
-      var col = el('div', 'tcol');
-      col.appendChild(el('div', 'tval', Math.round(pct) + '%'));
-      var slot = el('div', 'tslot');
-      var bar = el('div', 'tbar ' + bandClass(pct));
-      bar.style.height = Math.max(4, Math.round((Math.min(100, pct) / 100) * 96)) + 'px';
-      bar.title = x.subject + (x.name ? ' · ' + x.name : '') + ' · ' + shortDate(x.date) +
-        ' · ' + x.score + '/' + x.outOf;
-      slot.appendChild(bar);
-      col.appendChild(slot);
-      col.appendChild(el('div', 'tlab', shortDate(x.date)));
-      col.appendChild(el('div', 'tsub', x.subject));
-      wrap.appendChild(col);
-    });
-    box.appendChild(wrap);
+    renderTrendInto(document.getElementById('examTrendChart'), recentExams(8), 220, true,
+      'Your score trend appears once you save an exam score.', 5);
   }
 
   function renderHomePerf() {
     var box = document.getElementById('homePerf');
     var hint = document.getElementById('homePerfHint');
-    var data = bySubjectExam(state.exams);
     if (!state.exams.length) {
       hint.textContent = 'no exam scores yet';
-      perfBars(box, [], 'No exam scores yet. Open the Exam tab to add your first score.');
+      renderTrendInto(box, [], 150, true, 'No exam scores yet. Open the Exam tab to add your first score.', 3);
       return;
     }
     var pcts = state.exams.map(pctOf);
     var avg = pcts.reduce(function (a, b) { return a + b; }, 0) / pcts.length;
     hint.textContent = 'average ' + Math.round(avg) + '% across ' + state.exams.length +
       (state.exams.length === 1 ? ' exam' : ' exams');
-    perfBars(box, data, '');
+    renderTrendInto(box, recentExams(8), 150, true, '', 3);
   }
 
   function renderExamList() {
@@ -2416,6 +2475,9 @@
     var active = document.getElementById('tab-' + name);
     if (active && active.scrollIntoView) active.scrollIntoView({ inline: 'nearest', block: 'nearest' });
     updateTabFade();
+    // charts are measured in pixels, so draw them once their tab is actually visible
+    if (name === 'exam') { renderExamCharts(); }
+    if (name === 'dashboard') { renderHomePerf(); }
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
@@ -2576,7 +2638,11 @@
     dateInput.max = todayISO();
     dateInput.value = todayISO();
 
-    window.addEventListener('resize', updateTabFade);
+    window.addEventListener('resize', function () {
+      updateTabFade();
+      renderExamCharts();
+      renderHomePerf();
+    });
     updateTabFade();
 
     // syllabus
