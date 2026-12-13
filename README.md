@@ -34,7 +34,15 @@ which subjects need more revision. StudySprint turns a plain daily log into thre
 | **F3** | Edit and delete | Pencil / bin buttons on every row. Editing opens the same form pre-filled; after saving, every total, chart, progress bar and alert is recalculated and redrawn immediately. Deletes ask for confirmation. |
 | **F4** | Filter or search | Filter by subject, by a From/To date range, and free-text search across subject and topic — all three combine, with a live match count and total minutes. |
 | **F5** | Goal and dashboard | A weekly target in hours (default 10, editable 1–80) drives a progress bar with percentage and "time left", plus KPI cards, a per-subject bar chart and a 7-day column chart. |
-| **F6** | Smart alerts | Six alert rules, all recomputed from live data: (1) each subject not studied for ≥3 days, with the number of days and last date; (2) how far you are from this week's target, or confirmation that you passed it; (3) weakest subject by average confidence; (4) nothing logged today / an inactivity gap in days; (5) study streak; (6) exam countdown. Alerts 1, 2, 4 and 6 change the moment a session is added, edited or deleted. |
+| **F6** | Smart alerts | On the Dashboard (top two, most serious first) and in full on the **Alerts** tab, with a live count badge on the tab. Six alert rules, all recomputed from live data: (1) each subject not studied for ≥3 days, with the number of days and last date; (2) how far you are from this week's target, or confirmation that you passed it; (3) weakest subject by average confidence; (4) nothing logged today / an inactivity gap in days; (5) study streak; (6) exam countdown. Alerts 1, 2, 4 and 6 change the moment a session is added, edited or deleted. |
+
+### Navigation
+
+Six tabs, all reachable in one tap on a phone: **Dashboard · Log · History · Alerts · Coach · Settings**.
+The Dashboard keeps a two-item alert summary (most serious first) with a *See all alerts* button, the
+Alerts tab carries the full list plus an explanation of what triggers each rule, and the Coach tab holds
+the tips and a "this week at a glance" table of the numbers behind them. The Alerts tab shows a red
+count badge so nothing important is missed.
 
 ### Bonus features
 
@@ -45,9 +53,9 @@ which subjects need more revision. StudySprint turns a plain daily log into thre
   summary ("2 days, 16 hours to go"). The boxes turn red inside the last 24 hours; once the exam has
   started they hold at `00` and say so instead of counting into negative numbers. It also appears as a
   date-based alert alongside the others.
-- **Study coach** — rule-based suggestions built from your own dashboard numbers (hours still needed
-  and how to split them, which subject to revise next, which subject is under-served, session length
-  advice). It is a transparent set of rules, not an AI model.
+- **Study coach** — its own **Coach** tab: rule-based suggestions built from your own numbers (hours
+  still needed and how to split them, which subject to revise next, which subject is under-served,
+  session-length advice), plus a "this week at a glance" table. A transparent set of rules, not an AI model.
 
 ---
 
@@ -95,6 +103,8 @@ screenshot-dashboard-desktop.png
 screenshot-dashboard-mobile.png
 screenshot-log-mobile.png
 screenshot-history-mobile.png
+screenshot-alerts-mobile.png
+screenshot-coach-mobile.png
 ```
 
 ---
@@ -120,11 +130,15 @@ Test the live link in a private/incognito window to confirm it opens without a l
 |---|---|
 | ![Log form](screenshot-log-mobile.png) | ![History](screenshot-history-mobile.png) |
 
+| Alerts tab (phone) | Coach tab (phone) |
+|---|---|
+| ![Smart alerts](screenshot-alerts-mobile.png) | ![Study coach](screenshot-coach-mobile.png) |
+
 ---
 
 ## Tested behaviour
 
-Checked in headless Chromium against a served copy of `index.html`, 48 assertions, no console errors:
+Checked in headless Chromium against a served copy of `index.html`, 57 assertions, no console errors:
 
 - Seeded week total `4h 55m`, goal `10h`, streak `7 days`, weakest subject `Science`, progress `49%`.
 - Empty submit flags all four required fields; future date, negative minutes and a pre-2000 date are
@@ -140,7 +154,10 @@ Checked in headless Chromium against a served copy of `index.html`, 48 assertion
   `02 : 16 : 23 : 49`, matching the real time remaining within 0.5 s, and the seconds tick each second.
   Date and time survive a reload; a past exam shows `00` and "Your exam started on…" rather than a
   negative countdown; four boxes fit on a 360px phone with no overflow.
-- No horizontal overflow at 360×800, all four tabs fit without scrolling, every control is ≥40px tall.
+- No horizontal overflow at 360×800, all six tabs fit without scrolling (the Dashboard tab is labelled
+  "Home" on a phone), every control is ≥40px tall.
+- Alerts tab lists all 5 alerts while the Dashboard shows the 2 most serious; the tab badge equals the
+  full count; "See all alerts" opens the Alerts tab. Coach tab lists 4 tips and a 6-row stats table.
 
 ---
 
@@ -151,4 +168,4 @@ Checked in headless Chromium against a served copy of `index.html`, 48 assertion
   without an account.
 - If a browser blocks local storage (some private windows), the app shows a warning banner instead of
   failing silently.
-- Build stamp: `v1.1 · build 13 Dec 2026`, shown in the footer of the app.
+- Build stamp: `v1.2 · build 13 Dec 2026`, shown in the footer of the app.

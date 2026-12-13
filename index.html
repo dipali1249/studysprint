@@ -52,6 +52,16 @@
   }
   .tab:hover{background:#e9ebf6;color:var(--ink)}
   .tab[aria-selected="true"]{background:var(--brand);color:#fff}
+  .tab{display:inline-flex;align-items:center;gap:6px}
+  .tab .sm{display:none}
+  .tab-badge{background:var(--bad);color:#fff;border-radius:999px;font-size:11px;font-weight:700;padding:1px 6px;min-width:18px;text-align:center}
+  .tab[aria-selected="true"] .tab-badge{background:rgba(255,255,255,.28)}
+  .rules{margin:0;padding-left:20px;font-size:14px}
+  .rules li{margin-bottom:8px}
+  .rules li:last-child{margin-bottom:0}
+  .stat-row{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
+  .stat-row:last-child{border-bottom:0}
+  .stat-row b{font-variant-numeric:tabular-nums}
   .tab:focus-visible{outline:2px solid var(--brand-dark);outline-offset:2px}
 
   /* ---------- cards ---------- */
@@ -191,6 +201,11 @@
   }
   @media (max-width:560px){
     body{font-size:15.5px}
+    nav.tabs .inner{padding:8px 6px;gap:1px}
+    .tab{padding:9px 6px;font-size:12.5px}
+    .tab .lg{display:none}
+    .tab .sm{display:inline}
+    .tab-badge{font-size:10px;padding:0 5px;min-width:16px}
     .wrap{padding:0 12px 90px}
     .grid2{grid-template-columns:1fr}
     .kpis{grid-template-columns:1fr 1fr;gap:10px}
@@ -226,9 +241,11 @@
 
 <nav class="tabs" aria-label="Sections">
   <div class="inner" role="tablist">
-    <button class="tab" role="tab" id="tab-dashboard" aria-selected="true" aria-controls="view-dashboard" data-view="dashboard">Dashboard</button>
+    <button class="tab" role="tab" id="tab-dashboard" aria-selected="true" aria-controls="view-dashboard" data-view="dashboard" aria-label="Dashboard"><span class="lg">Dashboard</span><span class="sm">Home</span></button>
     <button class="tab" role="tab" id="tab-log" aria-selected="false" aria-controls="view-log" data-view="log" aria-label="Log a session">Log</button>
     <button class="tab" role="tab" id="tab-history" aria-selected="false" aria-controls="view-history" data-view="history">History</button>
+    <button class="tab" role="tab" id="tab-alerts" aria-selected="false" aria-controls="view-alerts" data-view="alerts">Alerts<span class="tab-badge" id="alertBadge" hidden></span></button>
+    <button class="tab" role="tab" id="tab-coach" aria-selected="false" aria-controls="view-coach" data-view="coach">Coach</button>
     <button class="tab" role="tab" id="tab-settings" aria-selected="false" aria-controls="view-settings" data-view="settings">Settings</button>
   </div>
 </nav>
@@ -280,9 +297,12 @@
     <div class="card">
       <div class="card-head">
         <h2>Smart alerts</h2>
-        <span class="hint">updates as soon as you add, edit or delete a session</span>
+        <span class="hint" id="dashAlertCount"></span>
       </div>
-      <div id="alerts" aria-live="polite"></div>
+      <div id="dashAlerts" aria-live="polite"></div>
+      <div style="margin-top:12px">
+        <button class="btn ghost sm" type="button" id="dashAlertsMore">See all alerts</button>
+      </div>
     </div>
 
     <div class="card">
@@ -293,11 +313,6 @@
     <div class="card">
       <div class="card-head"><h2>Day by day</h2><span class="hint">last 7 days, including today</span></div>
       <div class="daily" id="dailyChart"></div>
-    </div>
-
-    <div class="card">
-      <div class="card-head"><h2>Study coach</h2><span class="hint">rule-based tips from your own data</span></div>
-      <div id="coach"></div>
     </div>
 
     <div class="card">
@@ -436,6 +451,41 @@
   </section>
 
   <!-- ================= SETTINGS ================= -->
+  <section id="view-alerts" role="tabpanel" aria-labelledby="tab-alerts" hidden>
+    <div class="card">
+      <div class="card-head">
+        <h2>Smart alerts</h2>
+        <span class="hint">recalculated the moment you add, edit or delete a session</span>
+      </div>
+      <div id="alerts" aria-live="polite"></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h2>What drives these alerts</h2></div>
+      <ul class="rules">
+        <li><strong>Neglected subject</strong> — no session for a subject in the last 3 days or more; clears as soon as a recent session for it is added.</li>
+        <li><strong>Weekly target</strong> — minutes in the last 7 days against your goal; switches to a green confirmation once you pass it.</li>
+        <li><strong>Weakest subject</strong> — lowest average confidence this week, shown when it is 2.5 or below.</li>
+        <li><strong>Today and inactivity</strong> — nothing logged today, or a gap of more than a day since your last session.</li>
+        <li><strong>Streak</strong> — consecutive days with at least one session, once you reach 3.</li>
+        <li><strong>Exam countdown</strong> — days left to the exam date and start time set in Settings.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="view-coach" role="tabpanel" aria-labelledby="tab-coach" hidden>
+    <div class="card">
+      <div class="card-head">
+        <h2>Study coach</h2>
+        <span class="hint">rule-based tips from your own numbers</span>
+      </div>
+      <div id="coach"></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h2>This week at a glance</h2><span class="hint">the numbers behind the tips</span></div>
+      <div id="coachStats"></div>
+    </div>
+  </section>
+
   <section id="view-settings" role="tabpanel" aria-labelledby="tab-settings" hidden>
     <div class="card">
       <div class="card-head"><h2>Weekly study goal</h2><span class="hint">“this week” = today and the 6 days before it</span></div>
@@ -486,7 +536,7 @@
   'use strict';
 
   var STORE_KEY = 'studysprint.v1';
-  var BUILD = 'v1.1 · build 13 Dec 2026';
+  var BUILD = 'v1.2 · build 13 Dec 2026';
 
   /* ---------------- date helpers ---------------- */
   function pad2(n) { return String(n).padStart(2, '0'); }
@@ -988,20 +1038,39 @@
     });
   }
 
+  function alertNode(a) {
+    var d = el('div', 'alert ' + a.kind);
+    var ic = el('span', 'ico');
+    ic.innerHTML = ICONS[a.kind] || ICONS.info;
+    d.appendChild(ic);
+    var body = el('div');
+    body.innerHTML = a.html; // built only from escaped user text + our own markup
+    d.appendChild(body);
+    return d;
+  }
+
   function renderAlerts() {
+    var list = buildAlerts();
+
     var box = document.getElementById('alerts');
     box.textContent = '';
-    var list = buildAlerts();
-    list.forEach(function (a) {
-      var d = el('div', 'alert ' + a.kind);
-      var ic = el('span', 'ico');
-      ic.innerHTML = ICONS[a.kind] || ICONS.info;
-      d.appendChild(ic);
-      var body = el('div');
-      body.innerHTML = a.html; // built only from escaped user text + our own markup
-      d.appendChild(body);
-      box.appendChild(d);
-    });
+    list.forEach(function (a) { box.appendChild(alertNode(a)); });
+
+    // dashboard summary: the two most important alerts
+    var summary = document.getElementById('dashAlerts');
+    summary.textContent = '';
+    var order = { bad: 0, warn: 1, info: 2, good: 3 };
+    var top = list.slice().sort(function (x, y) { return order[x.kind] - order[y.kind]; }).slice(0, 2);
+    top.forEach(function (a) { summary.appendChild(alertNode(a)); });
+
+    var badge = document.getElementById('alertBadge');
+    var urgent = list.filter(function (a) { return a.kind === 'bad' || a.kind === 'warn'; }).length;
+    badge.textContent = String(list.length);
+    badge.hidden = list.length === 0;
+    badge.title = urgent ? urgent + ' need attention' : '';
+    document.getElementById('dashAlertCount').textContent = list.length
+      ? list.length + ' active' + (urgent ? ' · ' + urgent + ' need attention' : '')
+      : 'nothing to report';
   }
 
   function renderCoach() {
@@ -1018,6 +1087,28 @@
       ul.appendChild(li);
     });
     box.appendChild(ul);
+
+    var week = weekSessions();
+    var weekMin = sumMinutes(week);
+    var goalMin = Math.round(state.goalHours * 60);
+    var weak = weakestSubject();
+    var pool = bySubject(week);
+    var rows = [
+      ['Sessions this week', week.length + (week.length === 1 ? ' session' : ' sessions')],
+      ['Hours this week', fmtHM(weekMin) + ' of ' + fmtHM(goalMin)],
+      ['Average session', week.length ? fmtHM(weekMin / week.length) : '—'],
+      ['Subjects studied', pool.length ? pool.length + ' · ' + pool.map(function (e) { return e.subject; }).join(', ') : '—'],
+      ['Weakest subject', weak ? weak.subject + ' · confidence ' + fmtNum(weak.avgConf) + '/5' : '—'],
+      ['Study streak', studyStreak() + (studyStreak() === 1 ? ' day' : ' days')]
+    ];
+    var stats = document.getElementById('coachStats');
+    stats.textContent = '';
+    rows.forEach(function (r) {
+      var row = el('div', 'stat-row');
+      row.appendChild(el('span', null, r[0]));
+      row.appendChild(el('b', null, r[1]));
+      stats.appendChild(row);
+    });
   }
 
   function sortedSessions(list) {
@@ -1294,7 +1385,7 @@
 
   /* ---------------- view switching ---------------- */
   function showView(name) {
-    ['dashboard', 'log', 'history', 'settings'].forEach(function (v) {
+    ['dashboard', 'log', 'history', 'alerts', 'coach', 'settings'].forEach(function (v) {
       var sec = document.getElementById('view-' + v);
       var tab = document.getElementById('tab-' + v);
       var on = v === name;
@@ -1487,6 +1578,8 @@
       dm.textContent = 'All sessions deleted.';
       dm.classList.add('show');
     });
+
+    document.getElementById('dashAlertsMore').addEventListener('click', function () { showView('alerts'); });
 
     // exam countdown
     document.getElementById('cdGoSettings').addEventListener('click', function () {
