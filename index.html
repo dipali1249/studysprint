@@ -53,7 +53,6 @@
   .tab:hover{background:#e9ebf6;color:var(--ink)}
   .tab[aria-selected="true"]{background:var(--brand);color:#fff}
   .tab{display:inline-flex;align-items:center;gap:6px}
-  .tab .sm{display:none}
   .tab-badge{background:var(--bad);color:#fff;border-radius:999px;font-size:11px;font-weight:700;padding:1px 6px;min-width:18px;text-align:center}
   .tab[aria-selected="true"] .tab-badge{background:rgba(255,255,255,.28)}
   .rules{margin:0;padding-left:20px;font-size:14px}
@@ -203,8 +202,6 @@
     body{font-size:15.5px}
     nav.tabs .inner{padding:8px 6px;gap:1px}
     .tab{padding:9px 6px;font-size:12.5px}
-    .tab .lg{display:none}
-    .tab .sm{display:inline}
     .tab-badge{font-size:10px;padding:0 5px;min-width:16px}
     .wrap{padding:0 12px 90px}
     .grid2{grid-template-columns:1fr}
@@ -241,11 +238,11 @@
 
 <nav class="tabs" aria-label="Sections">
   <div class="inner" role="tablist">
-    <button class="tab" role="tab" id="tab-dashboard" aria-selected="true" aria-controls="view-dashboard" data-view="dashboard" aria-label="Dashboard"><span class="lg">Dashboard</span><span class="sm">Home</span></button>
-    <button class="tab" role="tab" id="tab-log" aria-selected="false" aria-controls="view-log" data-view="log" aria-label="Log a session">Log</button>
-    <button class="tab" role="tab" id="tab-history" aria-selected="false" aria-controls="view-history" data-view="history">History</button>
+    <button class="tab" role="tab" id="tab-dashboard" aria-selected="true" aria-controls="view-dashboard" data-view="dashboard" aria-label="Home">Home</button>
     <button class="tab" role="tab" id="tab-alerts" aria-selected="false" aria-controls="view-alerts" data-view="alerts">Alerts<span class="tab-badge" id="alertBadge" hidden></span></button>
     <button class="tab" role="tab" id="tab-coach" aria-selected="false" aria-controls="view-coach" data-view="coach">Coach</button>
+    <button class="tab" role="tab" id="tab-log" aria-selected="false" aria-controls="view-log" data-view="log" aria-label="Log a session">Log</button>
+    <button class="tab" role="tab" id="tab-history" aria-selected="false" aria-controls="view-history" data-view="history">History</button>
     <button class="tab" role="tab" id="tab-settings" aria-selected="false" aria-controls="view-settings" data-view="settings">Settings</button>
   </div>
 </nav>
@@ -347,8 +344,39 @@
       <div class="timer-note" id="timerNote" style="margin-top:10px">Study for 25 minutes, then log the session so your dashboard stays accurate.</div>
     </div>
   </section>
-
-  <!-- ================= LOG ================= -->
+  <section id="view-alerts" role="tabpanel" aria-labelledby="tab-alerts" hidden>
+    <div class="card">
+      <div class="card-head">
+        <h2>Smart alerts</h2>
+        <span class="hint">recalculated the moment you add, edit or delete a session</span>
+      </div>
+      <div id="alerts" aria-live="polite"></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h2>What drives these alerts</h2></div>
+      <ul class="rules">
+        <li><strong>Neglected subject</strong> — no session for a subject in the last 3 days or more; clears as soon as a recent session for it is added.</li>
+        <li><strong>Weekly target</strong> — minutes in the last 7 days against your goal; switches to a green confirmation once you pass it.</li>
+        <li><strong>Weakest subject</strong> — lowest average confidence this week, shown when it is 2.5 or below.</li>
+        <li><strong>Today and inactivity</strong> — nothing logged today, or a gap of more than a day since your last session.</li>
+        <li><strong>Streak</strong> — consecutive days with at least one session, once you reach 3.</li>
+        <li><strong>Exam countdown</strong> — days left to the exam date and start time set in Settings.</li>
+      </ul>
+    </div>
+  </section>
+  <section id="view-coach" role="tabpanel" aria-labelledby="tab-coach" hidden>
+    <div class="card">
+      <div class="card-head">
+        <h2>Study coach</h2>
+        <span class="hint">rule-based tips from your own numbers</span>
+      </div>
+      <div id="coach"></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h2>This week at a glance</h2><span class="hint">the numbers behind the tips</span></div>
+      <div id="coachStats"></div>
+    </div>
+  </section>
   <section id="view-log" role="tabpanel" aria-labelledby="tab-log" hidden>
     <div class="card">
       <div class="card-head">
@@ -415,8 +443,6 @@
       </form>
     </div>
   </section>
-
-  <!-- ================= HISTORY ================= -->
   <section id="view-history" role="tabpanel" aria-labelledby="tab-history" hidden>
     <div class="card">
       <div class="card-head"><h2>Find a session</h2><span class="hint">filter by subject, date range or text</span></div>
@@ -449,43 +475,6 @@
       <ul class="list" id="historyList"></ul>
     </div>
   </section>
-
-  <!-- ================= SETTINGS ================= -->
-  <section id="view-alerts" role="tabpanel" aria-labelledby="tab-alerts" hidden>
-    <div class="card">
-      <div class="card-head">
-        <h2>Smart alerts</h2>
-        <span class="hint">recalculated the moment you add, edit or delete a session</span>
-      </div>
-      <div id="alerts" aria-live="polite"></div>
-    </div>
-    <div class="card">
-      <div class="card-head"><h2>What drives these alerts</h2></div>
-      <ul class="rules">
-        <li><strong>Neglected subject</strong> — no session for a subject in the last 3 days or more; clears as soon as a recent session for it is added.</li>
-        <li><strong>Weekly target</strong> — minutes in the last 7 days against your goal; switches to a green confirmation once you pass it.</li>
-        <li><strong>Weakest subject</strong> — lowest average confidence this week, shown when it is 2.5 or below.</li>
-        <li><strong>Today and inactivity</strong> — nothing logged today, or a gap of more than a day since your last session.</li>
-        <li><strong>Streak</strong> — consecutive days with at least one session, once you reach 3.</li>
-        <li><strong>Exam countdown</strong> — days left to the exam date and start time set in Settings.</li>
-      </ul>
-    </div>
-  </section>
-
-  <section id="view-coach" role="tabpanel" aria-labelledby="tab-coach" hidden>
-    <div class="card">
-      <div class="card-head">
-        <h2>Study coach</h2>
-        <span class="hint">rule-based tips from your own numbers</span>
-      </div>
-      <div id="coach"></div>
-    </div>
-    <div class="card">
-      <div class="card-head"><h2>This week at a glance</h2><span class="hint">the numbers behind the tips</span></div>
-      <div id="coachStats"></div>
-    </div>
-  </section>
-
   <section id="view-settings" role="tabpanel" aria-labelledby="tab-settings" hidden>
     <div class="card">
       <div class="card-head"><h2>Weekly study goal</h2><span class="hint">“this week” = today and the 6 days before it</span></div>
@@ -536,7 +525,7 @@
   'use strict';
 
   var STORE_KEY = 'studysprint.v1';
-  var BUILD = 'v1.2 · build 13 Dec 2026';
+  var BUILD = 'v1.3 · build 13 Dec 2026';
 
   /* ---------------- date helpers ---------------- */
   function pad2(n) { return String(n).padStart(2, '0'); }
@@ -1385,7 +1374,7 @@
 
   /* ---------------- view switching ---------------- */
   function showView(name) {
-    ['dashboard', 'log', 'history', 'alerts', 'coach', 'settings'].forEach(function (v) {
+    ['dashboard', 'alerts', 'coach', 'log', 'history', 'settings'].forEach(function (v) {
       var sec = document.getElementById('view-' + v);
       var tab = document.getElementById('tab-' + v);
       var on = v === name;

@@ -38,8 +38,9 @@ which subjects need more revision. StudySprint turns a plain daily log into thre
 
 ### Navigation
 
-Six tabs, all reachable in one tap on a phone: **Dashboard · Log · History · Alerts · Coach · Settings**.
-The Dashboard keeps a two-item alert summary (most serious first) with a *See all alerts* button, the
+Six tabs, in this order, all reachable in one tap on a phone:
+**Home · Alerts · Coach · Log · History · Settings**.
+The **Home** tab is the dashboard and keeps a two-item alert summary (most serious first) with a *See all alerts* button, the
 Alerts tab carries the full list plus an explanation of what triggers each rule, and the Coach tab holds
 the tips and a "this week at a glance" table of the numbers behind them. The Alerts tab shows a red
 count badge so nothing important is missed.
@@ -138,7 +139,7 @@ Test the live link in a private/incognito window to confirm it opens without a l
 
 ## Tested behaviour
 
-Checked in headless Chromium against a served copy of `index.html`, 57 assertions, no console errors:
+Checked in headless Chromium against a served copy of `index.html`, 60 assertions, no console errors:
 
 - Seeded week total `4h 55m`, goal `10h`, streak `7 days`, weakest subject `Science`, progress `49%`.
 - Empty submit flags all four required fields; future date, negative minutes and a pre-2000 date are
@@ -154,8 +155,9 @@ Checked in headless Chromium against a served copy of `index.html`, 57 assertion
   `02 : 16 : 23 : 49`, matching the real time remaining within 0.5 s, and the seconds tick each second.
   Date and time survive a reload; a past exam shows `00` and "Your exam started on…" rather than a
   negative countdown; four boxes fit on a 360px phone with no overflow.
-- No horizontal overflow at 360×800, all six tabs fit without scrolling (the Dashboard tab is labelled
-  "Home" on a phone), every control is ≥40px tall.
+- No horizontal overflow at 360×800, all six tabs fit without scrolling, every control is ≥40px tall.
+- Tab order is Home › Alerts › Coach › Log › History › Settings, the section order in the document matches
+  it, and the app opens on Home with the dashboard visible.
 - Alerts tab lists all 5 alerts while the Dashboard shows the 2 most serious; the tab badge equals the
   full count; "See all alerts" opens the Alerts tab. Coach tab lists 4 tips and a 6-row stats table.
 
@@ -168,4 +170,4 @@ Checked in headless Chromium against a served copy of `index.html`, 57 assertion
   without an account.
 - If a browser blocks local storage (some private windows), the app shows a warning banner instead of
   failing silently.
-- Build stamp: `v1.2 · build 13 Dec 2026`, shown in the footer of the app.
+- Build stamp: `v1.3 · build 13 Dec 2026`, shown in the footer of the app.
