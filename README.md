@@ -38,12 +38,31 @@ which subjects need more revision. StudySprint turns a plain daily log into thre
 
 ### Navigation
 
-Seven tabs, in this order, all reachable in one tap on a phone:
-**Home · Alerts · Coach · Exam · Log · History · Settings**.
+Eight tabs, in this order: **Home · Alerts · Coach · Exam · Syllabus · Log · History · Settings**.
+On a phone the bar scrolls sideways (with a fade at the right edge), and the tab you pick scrolls itself
+into view, so nothing is ever hidden behind the edge.
 The **Home** tab is the dashboard and keeps a two-item alert summary (most serious first) with a *See all alerts* button, the
 Alerts tab carries the full list plus an explanation of what triggers each rule, and the Coach tab holds
 the tips and a "this week at a glance" table of the numbers behind them. The Alerts tab shows a red
 count badge so nothing important is missed.
+
+### Syllabus and coverage (Syllabus tab)
+
+You set the syllabus once; your sessions then tick it off.
+
+- **Set the syllabus** — add a subject and a topic or chapter, or paste a whole list at once (one topic
+  per line). Duplicates in the same subject are refused with a message.
+- **Tick topics while you log** — pick a subject in the Log form and that subject's syllabus topics
+  appear as rows with two checkboxes: **Covered** (studied it in this session) and **Revised** (went over
+  it again). Both are optional.
+- **Coverage** — four KPIs (topics, covered, revised, revision due) and a green progress bar per subject
+  showing "3 / 4" covered.
+- **Status is derived from your sessions, never stored twice** — a topic reads *Not started*, *Covered ·
+  9 Dec* (the first session that ticked it), or *Revised 2× · 11 Dec* (each Revised tick counts). Edit or
+  delete a session and the topic status follows immediately.
+- **Revision due** — topics covered 14 or more days ago with no revision since, oldest first, so the app
+  tells you what to go back to.
+- **Delete a topic** — asks first, and strips that topic's ticks from your saved sessions.
 
 ### Exam scores (Exam tab)
 
@@ -71,6 +90,8 @@ Log the marks you actually get, per subject, and watch the trend:
   summary ("2 days, 16 hours to go"). The boxes turn red inside the last 24 hours; once the exam has
   started they hold at `00` and say so instead of counting into negative numbers. It also appears as a
   date-based alert alongside the others.
+- **Syllabus tracking** — set your topics per subject, tick them off as sessions cover or revise them,
+  and see coverage plus a revision-due list. See the section above.
 - **Exam scores and performance graphs** — per-subject averages and a score trend, on the Exam tab and
   on Home. See the section above.
 - **Study coach** — its own **Coach** tab: rule-based suggestions built from your own numbers (hours
@@ -87,6 +108,8 @@ Log the marks you actually get, per subject, and watch the trend:
   ties are broken by fewer minutes studied.
 - **Study streak** = consecutive days ending today (or yesterday, if today is still unlogged) with at
   least one session.
+- **Covered** = a topic has been ticked Covered (or Revised) in at least one session; the date shown is
+  the earliest such session. **Revised** = the number of sessions that ticked that topic as Revised.
 - **Score percentage** = marks obtained ÷ total marks × 100. Subject averages are the mean of that
   subject's percentages, so a 44/50 and an 88/100 count the same.
 - **Sample data** — 11 fictional sessions (Maths, Science, English, History, Computer Science) load on
@@ -100,8 +123,8 @@ Log the marks you actually get, per subject, and watch the trend:
 Plain **HTML + CSS + JavaScript** in one self-contained file. No framework, no build step, no CDN, no
 network calls, no API keys or secrets in the repository.
 
-- Storage: `window.localStorage` (single JSON object holding study sessions, exam scores, the weekly
-  goal and the exam date/time).
+- Storage: `window.localStorage` (single JSON object holding study sessions, exam scores, the syllabus,
+  the weekly goal and the exam date/time).
 - Charts: hand-built CSS bars — no chart library, so nothing to download on a slow phone.
 - Responsive: one column on a phone, four KPI cards and side-by-side fields from 820px up; every tap
   target is at least 40px; tested at 360×800 and 1280×900.
@@ -130,6 +153,8 @@ screenshot-alerts-mobile.png
 screenshot-coach-mobile.png
 screenshot-exam-desktop.png
 screenshot-exam-mobile.png
+screenshot-syllabus-desktop.png
+screenshot-syllabus-mobile.png
 ```
 
 ---
@@ -163,11 +188,15 @@ Test the live link in a private/incognito window to confirm it opens without a l
 |---|---|
 | ![Exam tab](screenshot-exam-desktop.png) | ![Exam tab on a phone](screenshot-exam-mobile.png) |
 
+| Syllabus (desktop) | Syllabus (phone) |
+|---|---|
+| ![Syllabus tab](screenshot-syllabus-desktop.png) | ![Syllabus tab on a phone](screenshot-syllabus-mobile.png) |
+
 ---
 
 ## Tested behaviour
 
-Checked in headless Chromium against a served copy of `index.html`, 88 assertions, no console errors:
+Checked in headless Chromium against a served copy of `index.html`, 114 assertions, no console errors:
 
 - Seeded week total `4h 55m`, goal `10h`, streak `7 days`, weakest subject `Science`, progress `49%`.
 - Empty submit flags all four required fields; future date, negative minutes and a pre-2000 date are
@@ -184,9 +213,16 @@ Checked in headless Chromium against a served copy of `index.html`, 88 assertion
   `02 : 16 : 23 : 49`, matching the real time remaining within 0.5 s, and the seconds tick each second.
   Date and time survive a reload; a past exam shows `00` and "Your exam started on…" rather than a
   negative countdown; four boxes fit on a 360px phone with no overflow.
-- No horizontal overflow at 360×800, all seven tabs fit without scrolling, every control is ≥40px tall.
-- Tab order is Home › Alerts › Coach › Exam › Log › History › Settings, the section order in the document
-  matches it, and the app opens on Home with the dashboard visible.
+- No horizontal overflow at 360×800, eight tabs with the bar scrolling and the chosen tab scrolled into
+  view, syllabus checkboxes in 36px tap targets, every control is ≥40px tall.
+- Tab order is Home › Alerts › Coach › Exam › Syllabus › Log › History › Settings, the section order in
+  the document matches it, and the app opens on Home with the dashboard visible.
+- Syllabus tab sits fifth, after Exam. The sample data loads 16 topics over 5 subjects; the sample
+  sessions tick 11 of them off and 2 are marked Revised. Maths reads 3 / 4 covered. A duplicate topic is
+  refused; adding one topic then two in bulk takes the count to 19. Logging a session with Trigonometry
+  ticked Covered flips it to "Covered · <date>" and covered to 12; a second session ticked Revised makes
+  it "Revised 1×"; deleting that session reverts it to Covered; deleting the Statistics topic drops the
+  count to 18, and the syllabus survives a reload.
 - Exam tab sits fourth, after Coach. The sample data loads 9 fictional exam scores: average 76%, best
   Computer Science (88%), needs work History (42%), 5 bars in the subject chart, 8 columns in the trend.
   Adding Physics 45/50 moves the average to 77%; editing it to 25/50 gives 73%; deleting it restores
@@ -201,9 +237,9 @@ Checked in headless Chromium against a served copy of `index.html`, 88 assertion
 ## Notes for the reviewer
 
 - All data is fictional and lives only in the reviewer's browser. Clearing site data resets the app.
-- Export/Import JSON in Settings moves your study sessions, exam scores, goal and exam date/time between
-  devices without an account. Settings has separate "Delete all sessions" and "Delete all exam scores"
+- Export/Import JSON in Settings moves your study sessions, exam scores, syllabus, goal and exam
+  date/time between devices without an account. Settings has separate "Delete all sessions" and "Delete all exam scores"
   buttons.
 - If a browser blocks local storage (some private windows), the app shows a warning banner instead of
   failing silently.
-- Build stamp: `v1.5 · build 13 Dec 2026`, shown in the footer of the app.
+- Build stamp: `v1.6 · build 13 Dec 2026`, shown in the footer of the app.
