@@ -181,6 +181,26 @@
   .cd-urgent .cd-box{background:linear-gradient(180deg,#b91c1c,#7f1d17)}
   .btn.sm{padding:8px 12px;min-height:38px;font-size:13.5px}
 
+  /* ---------- exam performance ---------- */
+  .tbar{background:linear-gradient(180deg,#8b5cf6,#6366f1)}
+  .bar-fill.good,.tbar.good{background:linear-gradient(90deg,#0f8a4d,#34c47c)}
+  .bar-fill.mid,.tbar.mid{background:linear-gradient(90deg,#b45309,#f59e0b)}
+  .bar-fill.low,.tbar.low{background:linear-gradient(90deg,#b91c1c,#ef4444)}
+  .trend{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px;align-items:end;overflow-x:auto;padding-bottom:2px}
+  .tcol{display:flex;flex-direction:column;align-items:center;min-width:0}
+  .tval{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums;margin-bottom:4px}
+  .tslot{height:96px;display:flex;align-items:flex-end;width:100%;max-width:48px}
+  .tbar{width:100%;border-radius:6px 6px 3px 3px;min-height:3px}
+  .tlab{font-size:10.5px;color:var(--muted);margin-top:5px;white-space:nowrap}
+  .tsub{font-size:10px;color:var(--muted);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:12px}
+  .legend i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px}
+  .dot-good{background:#0f8a4d}.dot-mid{background:#f59e0b}.dot-low{background:#b91c1c}
+  .score-pill{background:var(--brand-soft);color:#2c2f6b;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:700;white-space:nowrap}
+  .score-pill.good{background:var(--ok-soft);color:#0b5c36}
+  .score-pill.mid{background:var(--warn-soft);color:#6d3d00}
+  .score-pill.low{background:var(--bad-soft);color:#7f1d17}
+
   /* ---------- timer ---------- */
   .timer{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
   .clock{font-size:34px;font-weight:750;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
@@ -201,7 +221,7 @@
   @media (max-width:560px){
     body{font-size:15.5px}
     nav.tabs .inner{padding:8px 6px;gap:1px}
-    .tab{padding:9px 6px;font-size:12.5px}
+    .tab{padding:9px 5px;font-size:12px}
     .tab-badge{font-size:10px;padding:0 5px;min-width:16px}
     .wrap{padding:0 12px 90px}
     .grid2{grid-template-columns:1fr}
@@ -241,6 +261,7 @@
     <button class="tab" role="tab" id="tab-dashboard" aria-selected="true" aria-controls="view-dashboard" data-view="dashboard" aria-label="Home">Home</button>
     <button class="tab" role="tab" id="tab-alerts" aria-selected="false" aria-controls="view-alerts" data-view="alerts">Alerts<span class="tab-badge" id="alertBadge" hidden></span></button>
     <button class="tab" role="tab" id="tab-coach" aria-selected="false" aria-controls="view-coach" data-view="coach">Coach</button>
+    <button class="tab" role="tab" id="tab-exam" aria-selected="false" aria-controls="view-exam" data-view="exam">Exam</button>
     <button class="tab" role="tab" id="tab-log" aria-selected="false" aria-controls="view-log" data-view="log" aria-label="Log a session">Log</button>
     <button class="tab" role="tab" id="tab-history" aria-selected="false" aria-controls="view-history" data-view="history">History</button>
     <button class="tab" role="tab" id="tab-settings" aria-selected="false" aria-controls="view-settings" data-view="settings">Settings</button>
@@ -314,6 +335,17 @@
 
     <div class="card">
       <div class="card-head">
+        <h2>Exam performance</h2>
+        <span class="hint" id="homePerfHint">average score by subject</span>
+      </div>
+      <div id="homePerf"></div>
+      <div style="margin-top:12px">
+        <button class="btn ghost sm" type="button" id="homePerfMore">Add or view exam scores</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
         <h2>Exam countdown</h2>
         <span class="hint" id="cdHint">live, to the second</span>
       </div>
@@ -377,6 +409,107 @@
       <div id="coachStats"></div>
     </div>
   </section>
+  <section id="view-exam" role="tabpanel" aria-labelledby="tab-exam" hidden>
+    <div class="kpis">
+      <div class="kpi">
+        <div class="label">Exams logged</div>
+        <div class="value" id="exCount">0</div>
+        <div class="sub" id="exCountSub">no scores yet</div>
+      </div>
+      <div class="kpi">
+        <div class="label">Average score</div>
+        <div class="value" id="exAvg">—</div>
+        <div class="sub" id="exAvgSub">across all exams</div>
+      </div>
+      <div class="kpi">
+        <div class="label">Best subject</div>
+        <div class="value" id="exBest">—</div>
+        <div class="sub" id="exBestSub">no scores yet</div>
+      </div>
+      <div class="kpi">
+        <div class="label">Needs work</div>
+        <div class="value" id="exWeak">—</div>
+        <div class="sub" id="exWeakSub">no scores yet</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h2 id="examFormTitle">Add an exam score</h2>
+        <span class="hint">one score per paper, per subject</span>
+      </div>
+      <div class="editing" id="examEditingBanner">
+        Editing a saved exam score. Your charts update as soon as you save.
+      </div>
+      <form id="examForm" novalidate>
+        <div class="grid2">
+          <div class="field">
+            <label for="exDate">Exam date <span class="req">*</span></label>
+            <input type="date" id="exDate" required>
+            <div class="err" id="err-exDate"></div>
+          </div>
+          <div class="field">
+            <label for="exSubject">Subject <span class="req">*</span></label>
+            <input type="text" id="exSubject" list="examSubjectOptions" maxlength="40" placeholder="e.g. Maths" autocomplete="off" required>
+            <datalist id="examSubjectOptions">
+              <option>Maths</option><option>Science</option><option>English</option>
+              <option>History</option><option>Computer Science</option><option>Hindi</option>
+            </datalist>
+            <div class="err" id="err-exSubject"></div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="exName">Exam name <span style="color:var(--muted);font-weight:500">(optional)</span></label>
+          <input type="text" id="exName" maxlength="60" placeholder="e.g. Unit test 2" autocomplete="off">
+          <div class="err" id="err-exName"></div>
+        </div>
+
+        <div class="grid2">
+          <div class="field">
+            <label for="exScore">Marks obtained <span class="req">*</span></label>
+            <input type="number" id="exScore" inputmode="decimal" min="0" step="0.5" placeholder="78" required>
+            <div class="help">0 or more. Decimals like 47.5 are allowed.</div>
+            <div class="err" id="err-exScore"></div>
+          </div>
+          <div class="field">
+            <label for="exOutOf">Out of <span class="req">*</span></label>
+            <input type="number" id="exOutOf" inputmode="decimal" min="1" step="0.5" placeholder="100" required>
+            <div class="help">Total marks for that paper, e.g. 100 or 50.</div>
+            <div class="err" id="err-exOutOf"></div>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button class="btn" type="submit" id="examSaveBtn">Save score</button>
+          <button class="btn ghost" type="button" id="examCancel" hidden>Cancel edit</button>
+        </div>
+        <div class="err" id="examMsg"></div>
+      </form>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h2>Performance by subject</h2><span class="hint">average score as a percentage</span></div>
+      <div id="examPerfChart"></div>
+      <div class="legend">
+        <span><i class="dot-good"></i> 75% and above</span>
+        <span><i class="dot-mid"></i> 50–74%</span>
+        <span><i class="dot-low"></i> below 50%</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h2>Score trend</h2><span class="hint">your last 8 exams, oldest to newest</span></div>
+      <div id="examTrendChart"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h2>Saved exam scores</h2><span class="hint">newest first</span></div>
+      <div class="count" id="examCount"></div>
+      <ul class="list" id="examList"></ul>
+    </div>
+  </section>
+
   <section id="view-log" role="tabpanel" aria-labelledby="tab-log" hidden>
     <div class="card">
       <div class="card-head">
@@ -509,6 +642,7 @@
         <button class="btn ghost" type="button" id="importBtn">Import JSON</button>
         <button class="btn ghost" type="button" id="loadSample">Load sample data</button>
         <button class="btn danger" type="button" id="clearAll">Delete all sessions</button>
+        <button class="btn danger" type="button" id="clearExams">Delete all exam scores</button>
       </div>
       <input type="file" id="importFile" accept="application/json,.json" class="sr-only" aria-hidden="true" tabindex="-1">
       <div class="err" id="dataMsg" style="margin-top:10px"></div>
@@ -525,7 +659,7 @@
   'use strict';
 
   var STORE_KEY = 'studysprint.v1';
-  var BUILD = 'v1.3 · build 13 Dec 2026';
+  var BUILD = 'v1.4 · build 13 Dec 2026';
 
   /* ---------------- date helpers ---------------- */
   function pad2(n) { return String(n).padStart(2, '0'); }
@@ -584,8 +718,9 @@
 
   /* ---------------- state ---------------- */
   var storageOK = true;
-  var state = { sessions: [], goalHours: 10, examDate: '', examTime: '09:00' };
+  var state = { sessions: [], exams: [], goalHours: 10, examDate: '', examTime: '09:00' };
   var editingId = null;
+  var editingExamId = null;
   var confValue = null;
   var filters = { subject: '', from: '', to: '', q: '' };
 
@@ -603,6 +738,7 @@
       state.goalHours = (typeof p.goalHours === 'number' && p.goalHours > 0) ? p.goalHours : 10;
       state.examDate = (typeof p.examDate === 'string' && parseISO(p.examDate)) ? p.examDate : '';
       state.examTime = (typeof p.examTime === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(p.examTime)) ? p.examTime : '09:00';
+      state.exams = Array.isArray(p.exams) ? p.exams.filter(isValidExam) : [];
       return true;
     } catch (e) { return false; }
   }
@@ -616,13 +752,24 @@
       typeof s.confidence === 'number' && s.confidence >= 1 && s.confidence <= 5;
   }
 
+  function isValidExam(x) {
+    return !!x && typeof x === 'object' &&
+      typeof x.id === 'string' &&
+      typeof x.date === 'string' && !!parseISO(x.date) &&
+      typeof x.subject === 'string' && x.subject.trim() !== '' &&
+      typeof x.score === 'number' && isFinite(x.score) && x.score >= 0 &&
+      typeof x.outOf === 'number' && isFinite(x.outOf) && x.outOf > 0 && x.score <= x.outOf &&
+      (x.name === undefined || typeof x.name === 'string');
+  }
+
   function saveState() {
     try {
       localStorage.setItem(STORE_KEY, JSON.stringify({
         sessions: state.sessions,
         goalHours: state.goalHours,
         examDate: state.examDate,
-        examTime: state.examTime
+        examTime: state.examTime,
+        exams: state.exams
       }));
       storageOK = true;
       document.getElementById('storageWarn').classList.remove('show');
@@ -656,6 +803,24 @@
         minutes: r[3], confidence: r[4], createdAt: Date.now() - Math.abs(r[0]) * 1000
       };
     });
+
+    var examRows = [
+      [-25, 'Maths', 'Unit test 1', 78, 100],
+      [-18, 'Science', 'Unit test 1', 62, 100],
+      [-16, 'English', 'Unit test 1', 80, 100],
+      [-11, 'History', 'Unit test 1', 42, 100],
+      [-9, 'Computer Science', 'Practical 1', 44, 50],
+      [-6, 'Maths', 'Unit test 2', 84, 100],
+      [-4, 'Science', 'Unit test 2', 70, 100],
+      [-2, 'Maths', 'Half-yearly', 91, 100],
+      [-1, 'English', 'Unit test 2', 85, 100]
+    ];
+    state.exams = examRows.map(function (r) {
+      return {
+        id: uid(), date: shiftISO(t, r[0]), subject: r[1], name: r[2],
+        score: r[3], outOf: r[4], createdAt: Date.now() - Math.abs(r[0]) * 1000
+      };
+    });
     saveState();
   }
 
@@ -675,6 +840,30 @@
     return Array.from(map.values()).map(function (e) {
       e.avgConf = e.confSum / e.count;
       return e;
+    });
+  }
+
+  function pctOf(x) { return x.outOf > 0 ? (x.score / x.outOf) * 100 : 0; }
+  function bandClass(p) { return p >= 75 ? 'good' : (p >= 50 ? 'mid' : 'low'); }
+
+  function bySubjectExam(list) {
+    var map = new Map();
+    list.forEach(function (x) {
+      var e = map.get(x.subject) || { subject: x.subject, pctSum: 0, count: 0, best: 0 };
+      var p = pctOf(x);
+      e.pctSum += p; e.count += 1; e.best = Math.max(e.best, p);
+      map.set(x.subject, e);
+    });
+    return Array.from(map.values()).map(function (e) {
+      e.avg = e.pctSum / e.count;
+      return e;
+    });
+  }
+
+  function sortedExams(list) {
+    return list.slice().sort(function (a, b) {
+      if (a.date !== b.date) return a.date < b.date ? 1 : -1;
+      return (b.createdAt || 0) - (a.createdAt || 0);
     });
   }
 
@@ -928,6 +1117,7 @@
     renderDailyChart();
     renderAlerts();
     renderCoach();
+    renderExamAll();
     renderHistory();
     renderSubjectOptions();
     renderSettingsFields();
@@ -1097,6 +1287,172 @@
       row.appendChild(el('span', null, r[0]));
       row.appendChild(el('b', null, r[1]));
       stats.appendChild(row);
+    });
+  }
+
+  /* ---------------- exam scores ---------------- */
+  function renderExamAll() {
+    renderExamKPIs();
+    renderExamCharts();
+    renderExamList();
+    renderHomePerf();
+    renderExamSubjectOptions();
+  }
+
+  function perfBars(box, data, emptyText) {
+    box.textContent = '';
+    if (!data.length) {
+      box.appendChild(el('div', 'empty', emptyText));
+      return;
+    }
+    data.slice().sort(function (a, b) { return b.avg - a.avg; }).forEach(function (d) {
+      var row = el('div', 'bar-row');
+      row.appendChild(el('span', 'bar-label', d.subject));
+      var track = el('div', 'bar-track');
+      var f = el('div', 'bar-fill ' + bandClass(d.avg));
+      f.style.width = Math.max(3, Math.min(100, d.avg)) + '%';
+      track.appendChild(f);
+      row.appendChild(track);
+      var val = el('span', 'bar-val', Math.round(d.avg) + '%');
+      val.title = d.count + (d.count === 1 ? ' exam' : ' exams');
+      row.appendChild(val);
+      box.appendChild(row);
+    });
+  }
+
+  function renderExamKPIs() {
+    var list = state.exams;
+    document.getElementById('exCount').textContent = String(list.length);
+    var subjects = Array.from(new Set(list.map(function (x) { return x.subject; })));
+    document.getElementById('exCountSub').textContent = list.length
+      ? subjects.length + (subjects.length === 1 ? ' subject' : ' subjects')
+      : 'no scores yet';
+
+    if (!list.length) {
+      ['exAvg', 'exBest', 'exWeak'].forEach(function (id) { document.getElementById(id).textContent = '—'; });
+      document.getElementById('exAvgSub').textContent = 'add a score to begin';
+      document.getElementById('exBestSub').textContent = 'no scores yet';
+      document.getElementById('exWeakSub').textContent = 'no scores yet';
+      return;
+    }
+
+    var pcts = list.map(pctOf);
+    var avg = pcts.reduce(function (a, b) { return a + b; }, 0) / pcts.length;
+    document.getElementById('exAvg').textContent = Math.round(avg) + '%';
+    document.getElementById('exAvgSub').textContent =
+      'best ' + Math.round(Math.max.apply(null, pcts)) + '% · lowest ' + Math.round(Math.min.apply(null, pcts)) + '%';
+
+    var data = bySubjectExam(list).sort(function (a, b) { return b.avg - a.avg; });
+    var best = data[0], weak = data[data.length - 1];
+    document.getElementById('exBest').textContent = best.subject;
+    document.getElementById('exBestSub').textContent = 'average ' + Math.round(best.avg) + '% · ' + best.count + (best.count === 1 ? ' exam' : ' exams');
+    document.getElementById('exWeak').textContent = weak.subject;
+    document.getElementById('exWeakSub').textContent = 'average ' + Math.round(weak.avg) + '% · ' + weak.count + (weak.count === 1 ? ' exam' : ' exams');
+  }
+
+  function renderExamCharts() {
+    perfBars(document.getElementById('examPerfChart'), bySubjectExam(state.exams),
+      'No exam scores yet. Add your first score above and the chart will appear.');
+
+    var box = document.getElementById('examTrendChart');
+    box.textContent = '';
+    var recent = sortedExams(state.exams).slice(0, 8).reverse();
+    if (!recent.length) {
+      box.appendChild(el('div', 'empty', 'Your score trend appears once you save an exam score.'));
+      return;
+    }
+    var wrap = el('div', 'trend');
+    recent.forEach(function (x) {
+      var pct = pctOf(x);
+      var col = el('div', 'tcol');
+      col.appendChild(el('div', 'tval', Math.round(pct) + '%'));
+      var slot = el('div', 'tslot');
+      var bar = el('div', 'tbar ' + bandClass(pct));
+      bar.style.height = Math.max(4, Math.round((Math.min(100, pct) / 100) * 96)) + 'px';
+      bar.title = x.subject + (x.name ? ' · ' + x.name : '') + ' · ' + shortDate(x.date) +
+        ' · ' + x.score + '/' + x.outOf;
+      slot.appendChild(bar);
+      col.appendChild(slot);
+      col.appendChild(el('div', 'tlab', shortDate(x.date)));
+      col.appendChild(el('div', 'tsub', x.subject));
+      wrap.appendChild(col);
+    });
+    box.appendChild(wrap);
+  }
+
+  function renderHomePerf() {
+    var box = document.getElementById('homePerf');
+    var hint = document.getElementById('homePerfHint');
+    var data = bySubjectExam(state.exams);
+    if (!state.exams.length) {
+      hint.textContent = 'no exam scores yet';
+      perfBars(box, [], 'No exam scores yet. Open the Exam tab to add your first score.');
+      return;
+    }
+    var pcts = state.exams.map(pctOf);
+    var avg = pcts.reduce(function (a, b) { return a + b; }, 0) / pcts.length;
+    hint.textContent = 'average ' + Math.round(avg) + '% across ' + state.exams.length +
+      (state.exams.length === 1 ? ' exam' : ' exams');
+    perfBars(box, data, '');
+  }
+
+  function renderExamList() {
+    var box = document.getElementById('examList');
+    box.textContent = '';
+    var list = sortedExams(state.exams);
+    document.getElementById('examCount').textContent = list.length === 0
+      ? 'No exam scores saved yet.'
+      : list.length + (list.length === 1 ? ' score' : ' scores') + ' · average ' +
+        Math.round(list.map(pctOf).reduce(function (a, b) { return a + b; }, 0) / list.length) + '%';
+
+    if (!list.length) {
+      box.appendChild(el('li', 'empty', 'Nothing saved yet. Add a score in the form above.'));
+      return;
+    }
+
+    list.forEach(function (x) {
+      var pct = pctOf(x);
+      var li = el('li', 'item');
+      li.appendChild(el('div', 'dot'));
+      var main = el('div', 'main');
+      var l1 = el('div', 'line1');
+      l1.appendChild(el('span', 'subj', x.subject));
+      if (x.name) l1.appendChild(el('span', 'topic', '· ' + x.name));
+      main.appendChild(l1);
+      var meta = el('div', 'meta');
+      meta.appendChild(el('span', null, prettyDate(x.date)));
+      meta.appendChild(el('span', 'mins', x.score + ' / ' + x.outOf));
+      var pill = el('span', 'score-pill ' + bandClass(pct), Math.round(pct) + '%');
+      meta.appendChild(pill);
+      main.appendChild(meta);
+      li.appendChild(main);
+
+      var acts = el('div', 'acts');
+      var eb = el('button', 'icon-btn');
+      eb.type = 'button'; eb.title = 'Edit'; eb.innerHTML = ICONS.edit;
+      eb.setAttribute('aria-label', 'Edit ' + x.subject + ' score from ' + x.date);
+      eb.addEventListener('click', function () { startExamEdit(x.id); });
+      var db = el('button', 'icon-btn del');
+      db.type = 'button'; db.title = 'Delete'; db.innerHTML = ICONS.del;
+      db.setAttribute('aria-label', 'Delete ' + x.subject + ' score from ' + x.date);
+      db.addEventListener('click', function () { deleteExam(x.id); });
+      acts.appendChild(eb); acts.appendChild(db);
+      li.appendChild(acts);
+      box.appendChild(li);
+    });
+  }
+
+  function renderExamSubjectOptions() {
+    var dl = document.getElementById('examSubjectOptions');
+    var have = new Set(Array.prototype.map.call(dl.options, function (o) { return o.value; }));
+    var names = Array.from(new Set(state.sessions.map(function (s) { return s.subject; })
+      .concat(state.exams.map(function (x) { return x.subject; }))));
+    names.forEach(function (n) {
+      if (!have.has(n)) {
+        var o = document.createElement('option');
+        o.value = n;
+        dl.appendChild(o);
+      }
     });
   }
 
@@ -1372,9 +1728,171 @@
     renderAll();
   }
 
+  /* ---------------- exam form ---------------- */
+  function setExamErr(id, msg) {
+    var e = document.getElementById('err-' + id);
+    if (!e) return;
+    e.textContent = msg || '';
+    e.classList.toggle('show', !!msg);
+    var field = document.getElementById(id);
+    if (field) {
+      if (msg) field.setAttribute('aria-invalid', 'true');
+      else field.removeAttribute('aria-invalid');
+    }
+  }
+
+  function clearExamErrors() {
+    ['exDate', 'exSubject', 'exName', 'exScore', 'exOutOf'].forEach(function (k) { setExamErr(k, ''); });
+    var m = document.getElementById('examMsg');
+    m.textContent = '';
+    m.classList.remove('show');
+  }
+
+  function readExamForm() {
+    return {
+      date: document.getElementById('exDate').value.trim(),
+      subject: document.getElementById('exSubject').value.trim().replace(/\s+/g, ' '),
+      name: document.getElementById('exName').value.trim().replace(/\s+/g, ' '),
+      scoreRaw: document.getElementById('exScore').value.trim(),
+      outOfRaw: document.getElementById('exOutOf').value.trim()
+    };
+  }
+
+  function validateExam(v) {
+    var errs = {};
+    var today = todayISO();
+
+    if (!v.date) errs.exDate = 'Exam date is required.';
+    else if (!parseISO(v.date)) errs.exDate = 'Enter a real date.';
+    else if (v.date > today) errs.exDate = 'Future dates are not allowed.';
+    else if (v.date < '2000-01-01') errs.exDate = 'Pick a date in this century.';
+
+    if (!v.subject) errs.exSubject = 'Subject is required.';
+    else if (v.subject.length > 40) errs.exSubject = 'Keep the subject under 40 characters.';
+
+    if (v.name.length > 60) errs.exName = 'Keep the exam name under 60 characters.';
+
+    if (v.scoreRaw === '') errs.exScore = 'Marks are required.';
+    else if (!/^\d+(\.\d+)?$/.test(v.scoreRaw)) errs.exScore = 'Use a number like 78 or 47.5.';
+
+    if (v.outOfRaw === '') errs.exOutOf = 'Total marks are required.';
+    else if (!/^\d+(\.\d+)?$/.test(v.outOfRaw)) errs.exOutOf = 'Use a number like 100 or 50.';
+    else if (Number(v.outOfRaw) <= 0) errs.exOutOf = 'Total marks must be greater than 0.';
+    else if (Number(v.outOfRaw) > 1000) errs.exOutOf = 'Total marks look too large (maximum 1000).';
+
+    if (!errs.exScore && !errs.exOutOf) {
+      var sc = Number(v.scoreRaw), to = Number(v.outOfRaw);
+      if (sc > to) errs.exScore = 'Marks cannot be more than the total of ' + to + '.';
+    }
+    return errs;
+  }
+
+  function handleExamSubmit(e) {
+    e.preventDefault();
+    clearExamErrors();
+    var v = readExamForm();
+    var errs = validateExam(v);
+    var keys = Object.keys(errs);
+
+    if (keys.length) {
+      keys.forEach(function (k) { setExamErr(k, errs[k]); });
+      var first = document.getElementById(keys[0]);
+      if (first && first.focus) first.focus();
+      var m = document.getElementById('examMsg');
+      m.textContent = 'Please fix ' + (keys.length === 1 ? 'the highlighted field' : 'the ' + keys.length + ' highlighted fields') + ' before saving.';
+      m.classList.add('show');
+      return;
+    }
+
+    var payload = {
+      date: v.date,
+      subject: v.subject,
+      name: v.name,
+      score: Number(v.scoreRaw),
+      outOf: Number(v.outOfRaw)
+    };
+
+    if (editingExamId) {
+      var i = state.exams.findIndex(function (x) { return x.id === editingExamId; });
+      if (i !== -1) state.exams[i] = Object.assign({}, state.exams[i], payload);
+      editingExamId = null;
+      stopExamEditing();
+      saveState();
+      renderAll();
+      var m2 = document.getElementById('examMsg');
+      m2.style.color = 'var(--ok)';
+      m2.textContent = 'Score updated. Charts and totals are refreshed.';
+      m2.classList.add('show');
+      setTimeout(function () { m2.style.color = ''; }, 2500);
+      return;
+    }
+
+    state.exams.push(Object.assign({ id: uid(), createdAt: Date.now() }, payload));
+    saveState();
+    renderAll();
+
+    var m3 = document.getElementById('examMsg');
+    m3.style.color = 'var(--ok)';
+    m3.textContent = 'Saved: ' + payload.subject + ' · ' + payload.score + '/' + payload.outOf +
+      ' (' + Math.round((payload.score / payload.outOf) * 100) + '%) on ' + shortDate(payload.date) + '.';
+    m3.classList.add('show');
+    setTimeout(function () { m3.style.color = ''; }, 2500);
+
+    document.getElementById('exSubject').value = '';
+    document.getElementById('exName').value = '';
+    document.getElementById('exScore').value = '';
+    document.getElementById('exOutOf').value = '';
+    document.getElementById('exDate').value = todayISO();
+    document.getElementById('exSubject').focus();
+  }
+
+  function startExamEdit(id) {
+    var x = state.exams.find(function (e) { return e.id === id; });
+    if (!x) return;
+    editingExamId = id;
+    document.getElementById('examFormTitle').textContent = 'Edit exam score';
+    document.getElementById('examEditingBanner').classList.add('show');
+    document.getElementById('examCancel').hidden = false;
+    document.getElementById('examSaveBtn').textContent = 'Save changes';
+    document.getElementById('exDate').value = x.date;
+    document.getElementById('exSubject').value = x.subject;
+    document.getElementById('exName').value = x.name || '';
+    document.getElementById('exScore').value = String(x.score);
+    document.getElementById('exOutOf').value = String(x.outOf);
+    clearExamErrors();
+    showView('exam');
+    document.getElementById('exSubject').focus();
+  }
+
+  function stopExamEditing() {
+    editingExamId = null;
+    document.getElementById('examFormTitle').textContent = 'Add an exam score';
+    document.getElementById('examEditingBanner').classList.remove('show');
+    document.getElementById('examCancel').hidden = true;
+    document.getElementById('examSaveBtn').textContent = 'Save score';
+    document.getElementById('exDate').value = todayISO();
+    document.getElementById('exSubject').value = '';
+    document.getElementById('exName').value = '';
+    document.getElementById('exScore').value = '';
+    document.getElementById('exOutOf').value = '';
+    clearExamErrors();
+  }
+
+  function deleteExam(id) {
+    var x = state.exams.find(function (e) { return e.id === id; });
+    if (!x) return;
+    var ok = window.confirm('Delete this exam score?\n\n' + x.subject + (x.name ? ' · ' + x.name : '') +
+      ' · ' + x.score + '/' + x.outOf + ' on ' + prettyDate(x.date));
+    if (!ok) return;
+    state.exams = state.exams.filter(function (e) { return e.id !== id; });
+    if (editingExamId === id) stopExamEditing();
+    saveState();
+    renderAll();
+  }
+
   /* ---------------- view switching ---------------- */
   function showView(name) {
-    ['dashboard', 'alerts', 'coach', 'log', 'history', 'settings'].forEach(function (v) {
+    ['dashboard', 'alerts', 'coach', 'exam', 'log', 'history', 'settings'].forEach(function (v) {
       var sec = document.getElementById('view-' + v);
       var tab = document.getElementById('tab-' + v);
       var on = v === name;
@@ -1452,7 +1970,7 @@
   }
 
   function exportData() {
-    var blob = new Blob([JSON.stringify({ sessions: state.sessions, goalHours: state.goalHours, examDate: state.examDate, examTime: state.examTime }, null, 2)], { type: 'application/json' });
+    var blob = new Blob([JSON.stringify({ sessions: state.sessions, exams: state.exams, goalHours: state.goalHours, examDate: state.examDate, examTime: state.examTime }, null, 2)], { type: 'application/json' });
     var url = URL.createObjectURL(blob);
     var a = document.createElement('a');
     a.href = url;
@@ -1476,6 +1994,11 @@
         });
         if (!good.length) throw new Error('No valid sessions in that file');
         state.sessions = good;
+        if (p && Array.isArray(p.exams)) {
+          state.exams = p.exams.filter(isValidExam).map(function (x) {
+            return { id: x.id || uid(), date: x.date, subject: String(x.subject).slice(0, 40), name: String(x.name || '').slice(0, 60), score: Number(x.score), outOf: Number(x.outOf), createdAt: x.createdAt || Date.now() };
+          });
+        }
         if (p && typeof p.goalHours === 'number' && p.goalHours > 0) state.goalHours = p.goalHours;
         if (p && typeof p.examDate === 'string' && parseISO(p.examDate)) state.examDate = p.examDate;
         if (p && typeof p.examTime === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(p.examTime)) state.examTime = p.examTime;
@@ -1525,6 +2048,28 @@
     dateInput.max = todayISO();
     dateInput.value = todayISO();
 
+    // exam scores
+    document.getElementById('examForm').addEventListener('submit', handleExamSubmit);
+    document.getElementById('examCancel').addEventListener('click', function () {
+      stopExamEditing();
+      showView('exam');
+    });
+    var exDateInput = document.getElementById('exDate');
+    exDateInput.max = todayISO();
+    exDateInput.value = todayISO();
+    document.getElementById('homePerfMore').addEventListener('click', function () { showView('exam'); });
+    document.getElementById('clearExams').addEventListener('click', function () {
+      if (!state.exams.length) return;
+      if (!window.confirm('Delete all ' + state.exams.length + ' exam scores? This cannot be undone.')) return;
+      state.exams = [];
+      saveState();
+      renderAll();
+      var dm0 = document.getElementById('dataMsg');
+      dm0.style.color = 'var(--ok)';
+      dm0.textContent = 'All exam scores deleted.';
+      dm0.classList.add('show');
+    });
+
     // filters
     document.getElementById('fSubject').addEventListener('change', function (e) { filters.subject = e.target.value; renderHistory(); });
     document.getElementById('fFrom').addEventListener('change', function (e) { filters.from = e.target.value; renderHistory(); });
@@ -1548,12 +2093,12 @@
       e.target.value = '';
     });
     document.getElementById('loadSample').addEventListener('click', function () {
-      if (state.sessions.length && !window.confirm('Replace your current sessions with the fictional sample data?')) return;
+      if ((state.sessions.length || state.exams.length) && !window.confirm('Replace your current sessions and exam scores with the fictional sample data?')) return;
       seedSample(true);
       renderAll();
       var dm = document.getElementById('dataMsg');
       dm.style.color = 'var(--ok)';
-      dm.textContent = 'Sample data loaded: 11 fictional sessions.';
+      dm.textContent = 'Sample data loaded: 11 fictional sessions and 9 fictional exam scores.';
       dm.classList.add('show');
     });
     document.getElementById('clearAll').addEventListener('click', function () {

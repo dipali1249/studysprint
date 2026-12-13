@@ -38,12 +38,28 @@ which subjects need more revision. StudySprint turns a plain daily log into thre
 
 ### Navigation
 
-Six tabs, in this order, all reachable in one tap on a phone:
-**Home · Alerts · Coach · Log · History · Settings**.
+Seven tabs, in this order, all reachable in one tap on a phone:
+**Home · Alerts · Coach · Exam · Log · History · Settings**.
 The **Home** tab is the dashboard and keeps a two-item alert summary (most serious first) with a *See all alerts* button, the
 Alerts tab carries the full list plus an explanation of what triggers each rule, and the Coach tab holds
 the tips and a "this week at a glance" table of the numbers behind them. The Alerts tab shows a red
 count badge so nothing important is missed.
+
+### Exam scores (Exam tab)
+
+Log the marks you actually get, per subject, and watch the trend:
+
+- **Add a score** — exam date, subject, optional exam name (e.g. "Unit test 2"), marks obtained and
+  *out of*. Validation rejects a blank date or subject, a future date, non-numeric marks, a total of
+  zero or less, a total above 1000, and marks higher than the total.
+- **Per-subject performance** — average score as a percentage, colour-banded green (≥75%), amber
+  (50–74%) and red (<50%), so a weak subject is obvious at a glance.
+- **Score trend** — your last 8 exams as columns, oldest to newest, with the same colour bands.
+- **KPIs** — exams logged, average score, best subject, and the subject that needs work.
+- **Saved scores** — newest first, each with its percentage pill and edit/delete buttons; charts, KPIs
+  and the Home graph update immediately.
+- **On Home** — an *Exam performance* card repeats the per-subject graph with "average 76% across 9
+  exams", plus a button that opens the Exam tab.
 
 ### Bonus features
 
@@ -54,6 +70,8 @@ count badge so nothing important is missed.
   summary ("2 days, 16 hours to go"). The boxes turn red inside the last 24 hours; once the exam has
   started they hold at `00` and say so instead of counting into negative numbers. It also appears as a
   date-based alert alongside the others.
+- **Exam scores and performance graphs** — per-subject averages and a score trend, on the Exam tab and
+  on Home. See the section above.
 - **Study coach** — its own **Coach** tab: rule-based suggestions built from your own numbers (hours
   still needed and how to split them, which subject to revise next, which subject is under-served,
   session-length advice), plus a "this week at a glance" table. A transparent set of rules, not an AI model.
@@ -68,6 +86,8 @@ count badge so nothing important is missed.
   ties are broken by fewer minutes studied.
 - **Study streak** = consecutive days ending today (or yesterday, if today is still unlogged) with at
   least one session.
+- **Score percentage** = marks obtained ÷ total marks × 100. Subject averages are the mean of that
+  subject's percentages, so a 44/50 and an 88/100 count the same.
 - **Sample data** — 11 fictional sessions (Maths, Science, English, History, Computer Science) load on
   first run so the dashboard is never empty. No real personal data is used anywhere. Settings →
   *Delete all sessions* clears them, and *Load sample data* brings them back.
@@ -79,7 +99,8 @@ count badge so nothing important is missed.
 Plain **HTML + CSS + JavaScript** in one self-contained file. No framework, no build step, no CDN, no
 network calls, no API keys or secrets in the repository.
 
-- Storage: `window.localStorage` (single JSON object).
+- Storage: `window.localStorage` (single JSON object holding study sessions, exam scores, the weekly
+  goal and the exam date/time).
 - Charts: hand-built CSS bars — no chart library, so nothing to download on a slow phone.
 - Responsive: one column on a phone, four KPI cards and side-by-side fields from 820px up; every tap
   target is at least 40px; tested at 360×800 and 1280×900.
@@ -106,6 +127,8 @@ screenshot-log-mobile.png
 screenshot-history-mobile.png
 screenshot-alerts-mobile.png
 screenshot-coach-mobile.png
+screenshot-exam-desktop.png
+screenshot-exam-mobile.png
 ```
 
 ---
@@ -135,11 +158,15 @@ Test the live link in a private/incognito window to confirm it opens without a l
 |---|---|
 | ![Smart alerts](screenshot-alerts-mobile.png) | ![Study coach](screenshot-coach-mobile.png) |
 
+| Exam scores (desktop) | Exam scores (phone) |
+|---|---|
+| ![Exam tab](screenshot-exam-desktop.png) | ![Exam tab on a phone](screenshot-exam-mobile.png) |
+
 ---
 
 ## Tested behaviour
 
-Checked in headless Chromium against a served copy of `index.html`, 60 assertions, no console errors:
+Checked in headless Chromium against a served copy of `index.html`, 87 assertions, no console errors:
 
 - Seeded week total `4h 55m`, goal `10h`, streak `7 days`, weakest subject `Science`, progress `49%`.
 - Empty submit flags all four required fields; future date, negative minutes and a pre-2000 date are
@@ -155,9 +182,15 @@ Checked in headless Chromium against a served copy of `index.html`, 60 assertion
   `02 : 16 : 23 : 49`, matching the real time remaining within 0.5 s, and the seconds tick each second.
   Date and time survive a reload; a past exam shows `00` and "Your exam started on…" rather than a
   negative countdown; four boxes fit on a 360px phone with no overflow.
-- No horizontal overflow at 360×800, all six tabs fit without scrolling, every control is ≥40px tall.
-- Tab order is Home › Alerts › Coach › Log › History › Settings, the section order in the document matches
-  it, and the app opens on Home with the dashboard visible.
+- No horizontal overflow at 360×800, all seven tabs fit without scrolling, every control is ≥40px tall.
+- Tab order is Home › Alerts › Coach › Exam › Log › History › Settings, the section order in the document
+  matches it, and the app opens on Home with the dashboard visible.
+- Exam tab sits fourth, after Coach. The sample data loads 9 fictional exam scores: average 76%, best
+  Computer Science (88%), needs work History (42%), 5 bars in the subject chart, 8 columns in the trend.
+  Adding Physics 45/50 moves the average to 77%; editing it to 25/50 gives 73%; deleting it restores
+  76%. Marks above the total, a zero total and a future date are each rejected; scores survive a reload.
+  High scores render green (`rgb(15,138,77)`) and low scores red (`rgb(185,28,28)`) — checked from the
+  computed style, not just the class name.
 - Alerts tab lists all 5 alerts while the Dashboard shows the 2 most serious; the tab badge equals the
   full count; "See all alerts" opens the Alerts tab. Coach tab lists 4 tips and a 6-row stats table.
 
@@ -166,8 +199,9 @@ Checked in headless Chromium against a served copy of `index.html`, 60 assertion
 ## Notes for the reviewer
 
 - All data is fictional and lives only in the reviewer's browser. Clearing site data resets the app.
-- Export/Import JSON in Settings lets you move your log (and your exam date and time) between devices
-  without an account.
+- Export/Import JSON in Settings moves your study sessions, exam scores, goal and exam date/time between
+  devices without an account. Settings has separate "Delete all sessions" and "Delete all exam scores"
+  buttons.
 - If a browser blocks local storage (some private windows), the app shows a warning banner instead of
   failing silently.
-- Build stamp: `v1.3 · build 13 Dec 2026`, shown in the footer of the app.
+- Build stamp: `v1.4 · build 13 Dec 2026`, shown in the footer of the app.
