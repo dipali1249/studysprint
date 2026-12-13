@@ -34,17 +34,16 @@ which subjects need more revision. StudySprint turns a plain daily log into thre
 | **F3** | Edit and delete | Pencil / bin buttons on every row. Editing opens the same form pre-filled; after saving, every total, chart, progress bar and alert is recalculated and redrawn immediately. Deletes ask for confirmation. |
 | **F4** | Filter or search | Filter by subject, by a From/To date range, and free-text search across subject and topic — all three combine, with a live match count and total minutes. |
 | **F5** | Goal and dashboard | A weekly target in hours (default 10, editable 1–80) drives a progress bar with percentage and "time left", plus KPI cards, a per-subject bar chart and a 7-day column chart. |
-| **F6** | Smart alerts | On the Dashboard (top two, most serious first) and in full on the **Alerts** tab, with a live count badge on the tab. Six alert rules, all recomputed from live data: (1) each subject not studied for ≥3 days, with the number of days and last date; (2) how far you are from this week's target, or confirmation that you passed it; (3) weakest subject by average confidence; (4) nothing logged today / an inactivity gap in days; (5) study streak; (6) exam countdown. Alerts 1, 2, 4 and 6 change the moment a session is added, edited or deleted. |
+| **F6** | Smart alerts | On the Dashboard (top two, most serious first) and in full on the **Review** tab, with a live count badge on the tab. Six alert rules, all recomputed from live data: (1) each subject not studied for ≥3 days, with the number of days and last date; (2) how far you are from this week's target, or confirmation that you passed it; (3) weakest subject by average confidence; (4) nothing logged today / an inactivity gap in days; (5) study streak; (6) exam countdown. Alerts 1, 2, 4 and 6 change the moment a session is added, edited or deleted. |
 
 ### Navigation
 
-Eight tabs, in this order: **Home · Alerts · Coach · Exam · Syllabus · Log · History · Settings**.
-On a phone the bar scrolls sideways (with a fade at the right edge), and the tab you pick scrolls itself
-into view, so nothing is ever hidden behind the edge.
-The **Home** tab is the dashboard and keeps a two-item alert summary (most serious first) with a *See all alerts* button, the
-Alerts tab carries the full list plus an explanation of what triggers each rule, and the Coach tab holds
-the tips and a "this week at a glance" table of the numbers behind them. The Alerts tab shows a red
-count badge so nothing important is missed.
+Seven tabs, in this order: **Home · Review · Exam · Syllabus · Log · History · Settings** — all of them
+fit a 360px phone without scrolling.
+
+The **Home** tab is the dashboard and keeps a two-item alert summary (most serious first) with a *See all
+alerts* button. **Review** is one tab for everything you should act on: the full alert list on top and
+the study coach tips below it, with a red count badge on the tab so nothing important is missed.
 
 ### Syllabus and coverage (Syllabus tab)
 
@@ -97,9 +96,9 @@ Log the marks you actually get, per subject, and watch the trend:
   and see coverage plus a revision-due list. See the section above.
 - **Exam scores and performance graphs** — per-subject averages and a score trend, on the Exam tab and
   on Home. See the section above.
-- **Study coach** — its own **Coach** tab: rule-based suggestions built from your own numbers (hours
-  still needed and how to split them, which subject to revise next, which subject is under-served,
-  session-length advice), plus a "this week at a glance" table. A transparent set of rules, not an AI model.
+- **Study coach** — the lower half of the **Review** tab: rule-based suggestions built from your own
+  numbers (hours still needed and how to split them, which subject to revise next, which subject is
+  under-served, session-length advice). A transparent set of rules, not an AI model.
 
 ---
 
@@ -152,8 +151,8 @@ screenshot-dashboard-desktop.png
 screenshot-dashboard-mobile.png
 screenshot-log-mobile.png
 screenshot-history-mobile.png
-screenshot-alerts-mobile.png
-screenshot-coach-mobile.png
+screenshot-review-desktop.png
+screenshot-review-mobile.png
 screenshot-exam-desktop.png
 screenshot-exam-mobile.png
 screenshot-syllabus-desktop.png
@@ -183,9 +182,9 @@ Test the live link in a private/incognito window to confirm it opens without a l
 |---|---|
 | ![Log form](screenshot-log-mobile.png) | ![History](screenshot-history-mobile.png) |
 
-| Alerts tab (phone) | Coach tab (phone) |
+| Review — alerts and coach (desktop) | Review (phone) |
 |---|---|
-| ![Smart alerts](screenshot-alerts-mobile.png) | ![Study coach](screenshot-coach-mobile.png) |
+| ![Review tab](screenshot-review-desktop.png) | ![Review tab on a phone](screenshot-review-mobile.png) |
 
 | Exam scores (desktop) | Exam scores (phone) |
 |---|---|
@@ -199,7 +198,7 @@ Test the live link in a private/incognito window to confirm it opens without a l
 
 ## Tested behaviour
 
-Checked in headless Chromium against a served copy of `index.html`, 119 assertions, no console errors:
+Checked in headless Chromium against a served copy of `index.html`, 118 assertions, no console errors:
 
 - Seeded week total `4h 55m`, goal `10h`, streak `7 days`, weakest subject `Science`, progress `49%`.
 - Empty submit flags all four required fields; future date, negative minutes and a pre-2000 date are
@@ -216,17 +215,17 @@ Checked in headless Chromium against a served copy of `index.html`, 119 assertio
   `02 : 16 : 23 : 49`, matching the real time remaining within 0.5 s, and the seconds tick each second.
   Date and time survive a reload; a past exam shows `00` and "Your exam started on…" rather than a
   negative countdown; four boxes fit on a 360px phone with no overflow.
-- No horizontal overflow at 360×800, eight tabs with the bar scrolling and the chosen tab scrolled into
-  view, syllabus checkboxes in 36px tap targets, every control is ≥40px tall.
-- Tab order is Home › Alerts › Coach › Exam › Syllabus › Log › History › Settings, the section order in
-  the document matches it, and the app opens on Home with the dashboard visible.
+- No horizontal overflow at 360×800, all seven tabs fit without scrolling, syllabus checkboxes in 36px
+  tap targets, every control is ≥40px tall.
+- Tab order is Home › Review › Exam › Syllabus › Log › History › Settings, the section order in the
+  document matches it, and the app opens on Home with the dashboard visible.
 - Syllabus tab sits fifth, after Exam. The sample data loads 16 topics over 5 subjects; the sample
   sessions tick 11 of them off and 2 are marked Revised. Maths reads 3 / 4 covered. A duplicate topic is
   refused; adding one topic then two in bulk takes the count to 19. Logging a session with Trigonometry
   ticked Covered flips it to "Covered · <date>" and covered to 12; a second session ticked Revised makes
   it "Revised 1×"; deleting that session reverts it to Covered; deleting the Statistics topic drops the
   count to 18, and the syllabus survives a reload.
-- Exam tab sits fourth, after Coach. The sample data loads 9 fictional exam scores: average 76%, best
+- Exam tab sits third, after Review. The sample data loads 9 fictional exam scores: average 76%, best
   Computer Science (88%), needs work History (42%), 5 bars in the subject chart, 8 points on the trend
   line.
   Adding Physics 45/50 moves the average to 77%; editing it to 25/50 gives 73%; deleting it restores
@@ -235,8 +234,10 @@ Checked in headless Chromium against a served copy of `index.html`, 119 assertio
   computed style, not just the class name. The trend line is checked as a `rgb(47,79,179)` polyline with
   2.6px stroke, 5 gridlines, numbered y ticks (30…100) and date labels; the SVG's viewBox width equals
   its drawn width, so nothing is squashed. Home shows the same line chart.
-- Alerts tab lists all 5 alerts while the Dashboard shows the 2 most serious; the tab badge equals the
-  full count; "See all alerts" opens the Alerts tab. Coach tab lists 4 tips and a 6-row stats table.
+- Review tab lists every alert (5–6 with an exam date set) and the coach tips; the Dashboard shows the 2
+  most serious; the tab badge equals the full count; "See all alerts" opens Review. The removed
+  "What drives these alerts" and "This week at a glance" cards are gone from the DOM, and so are the old
+  Alerts and Coach tabs.
 
 ---
 
@@ -248,4 +249,4 @@ Checked in headless Chromium against a served copy of `index.html`, 119 assertio
   buttons.
 - If a browser blocks local storage (some private windows), the app shows a warning banner instead of
   failing silently.
-- Build stamp: `v1.7 · build 13 Dec 2026`, shown in the footer of the app.
+- Build stamp: `v1.8 · build 13 Dec 2026`, shown in the footer of the app.

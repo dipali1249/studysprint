@@ -57,12 +57,6 @@
   .tab{display:inline-flex;align-items:center;gap:6px}
   .tab-badge{background:var(--bad);color:#fff;border-radius:999px;font-size:11px;font-weight:700;padding:1px 6px;min-width:18px;text-align:center}
   .tab[aria-selected="true"] .tab-badge{background:rgba(255,255,255,.28)}
-  .rules{margin:0;padding-left:20px;font-size:14px}
-  .rules li{margin-bottom:8px}
-  .rules li:last-child{margin-bottom:0}
-  .stat-row{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
-  .stat-row:last-child{border-bottom:0}
-  .stat-row b{font-variant-numeric:tabular-nums}
   .tab:focus-visible{outline:2px solid var(--brand-dark);outline-offset:2px}
 
   /* ---------- cards ---------- */
@@ -244,7 +238,7 @@
   @media (max-width:560px){
     body{font-size:15.5px}
     nav.tabs .inner{padding:8px 6px;gap:1px}
-    .tab{padding:9px 5px;font-size:12px}
+    .tab{padding:9px 4px;font-size:11.5px}
     .syl-row{flex-wrap:wrap;padding:8px 6px}
     .syl-name{flex:1 1 100%;font-weight:650;font-size:13.5px}
     .syl-opt{font-size:12.5px;padding:0 10px 0 0}
@@ -285,8 +279,7 @@
 <nav class="tabs" aria-label="Sections">
   <div class="inner" role="tablist">
     <button class="tab" role="tab" id="tab-dashboard" aria-selected="true" aria-controls="view-dashboard" data-view="dashboard" aria-label="Home">Home</button>
-    <button class="tab" role="tab" id="tab-alerts" aria-selected="false" aria-controls="view-alerts" data-view="alerts">Alerts<span class="tab-badge" id="alertBadge" hidden></span></button>
-    <button class="tab" role="tab" id="tab-coach" aria-selected="false" aria-controls="view-coach" data-view="coach">Coach</button>
+    <button class="tab" role="tab" id="tab-review" aria-selected="false" aria-controls="view-review" data-view="review" aria-label="Review: alerts and coach">Review<span class="tab-badge" id="alertBadge" hidden></span></button>
     <button class="tab" role="tab" id="tab-exam" aria-selected="false" aria-controls="view-exam" data-view="exam">Exam</button>
     <button class="tab" role="tab" id="tab-syllabus" aria-selected="false" aria-controls="view-syllabus" data-view="syllabus">Syllabus</button>
     <button class="tab" role="tab" id="tab-log" aria-selected="false" aria-controls="view-log" data-view="log" aria-label="Log a session">Log</button>
@@ -403,7 +396,7 @@
       <div class="timer-note" id="timerNote" style="margin-top:10px">Study for 25 minutes, then log the session so your dashboard stays accurate.</div>
     </div>
   </section>
-  <section id="view-alerts" role="tabpanel" aria-labelledby="tab-alerts" hidden>
+  <section id="view-review" role="tabpanel" aria-labelledby="tab-review" hidden>
     <div class="card">
       <div class="card-head">
         <h2>Smart alerts</h2>
@@ -411,19 +404,7 @@
       </div>
       <div id="alerts" aria-live="polite"></div>
     </div>
-    <div class="card">
-      <div class="card-head"><h2>What drives these alerts</h2></div>
-      <ul class="rules">
-        <li><strong>Neglected subject</strong> — no session for a subject in the last 3 days or more; clears as soon as a recent session for it is added.</li>
-        <li><strong>Weekly target</strong> — minutes in the last 7 days against your goal; switches to a green confirmation once you pass it.</li>
-        <li><strong>Weakest subject</strong> — lowest average confidence this week, shown when it is 2.5 or below.</li>
-        <li><strong>Today and inactivity</strong> — nothing logged today, or a gap of more than a day since your last session.</li>
-        <li><strong>Streak</strong> — consecutive days with at least one session, once you reach 3.</li>
-        <li><strong>Exam countdown</strong> — days left to the exam date and start time set in Settings.</li>
-      </ul>
-    </div>
-  </section>
-  <section id="view-coach" role="tabpanel" aria-labelledby="tab-coach" hidden>
+
     <div class="card">
       <div class="card-head">
         <h2>Study coach</h2>
@@ -431,11 +412,8 @@
       </div>
       <div id="coach"></div>
     </div>
-    <div class="card">
-      <div class="card-head"><h2>This week at a glance</h2><span class="hint">the numbers behind the tips</span></div>
-      <div id="coachStats"></div>
-    </div>
   </section>
+
   <section id="view-exam" role="tabpanel" aria-labelledby="tab-exam" hidden>
     <div class="kpis">
       <div class="kpi">
@@ -771,7 +749,7 @@
   'use strict';
 
   var STORE_KEY = 'studysprint.v1';
-  var BUILD = 'v1.7 · build 13 Dec 2026';
+  var BUILD = 'v1.8 · build 13 Dec 2026';
 
   /* ---------------- date helpers ---------------- */
   function pad2(n) { return String(n).padStart(2, '0'); }
@@ -1457,28 +1435,6 @@
       ul.appendChild(li);
     });
     box.appendChild(ul);
-
-    var week = weekSessions();
-    var weekMin = sumMinutes(week);
-    var goalMin = Math.round(state.goalHours * 60);
-    var weak = weakestSubject();
-    var pool = bySubject(week);
-    var rows = [
-      ['Sessions this week', week.length + (week.length === 1 ? ' session' : ' sessions')],
-      ['Hours this week', fmtHM(weekMin) + ' of ' + fmtHM(goalMin)],
-      ['Average session', week.length ? fmtHM(weekMin / week.length) : '—'],
-      ['Subjects studied', pool.length ? pool.length + ' · ' + pool.map(function (e) { return e.subject; }).join(', ') : '—'],
-      ['Weakest subject', weak ? weak.subject + ' · confidence ' + fmtNum(weak.avgConf) + '/5' : '—'],
-      ['Study streak', studyStreak() + (studyStreak() === 1 ? ' day' : ' days')]
-    ];
-    var stats = document.getElementById('coachStats');
-    stats.textContent = '';
-    rows.forEach(function (r) {
-      var row = el('div', 'stat-row');
-      row.appendChild(el('span', null, r[0]));
-      row.appendChild(el('b', null, r[1]));
-      stats.appendChild(row);
-    });
   }
 
   /* ---------------- exam scores ---------------- */
@@ -2465,7 +2421,7 @@
 
   /* ---------------- view switching ---------------- */
   function showView(name) {
-    ['dashboard', 'alerts', 'coach', 'exam', 'syllabus', 'log', 'history', 'settings'].forEach(function (v) {
+    ['dashboard', 'review', 'exam', 'syllabus', 'log', 'history', 'settings'].forEach(function (v) {
       var sec = document.getElementById('view-' + v);
       var tab = document.getElementById('tab-' + v);
       var on = v === name;
@@ -2717,7 +2673,7 @@
       dm.classList.add('show');
     });
 
-    document.getElementById('dashAlertsMore').addEventListener('click', function () { showView('alerts'); });
+    document.getElementById('dashAlertsMore').addEventListener('click', function () { showView('review'); });
 
     // exam countdown
     document.getElementById('cdGoSettings').addEventListener('click', function () {
