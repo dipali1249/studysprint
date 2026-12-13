@@ -301,6 +301,26 @@
 
     <div class="card">
       <div class="card-head">
+        <h2>Exam countdown</h2>
+        <span class="hint" id="cdHint">live, to the second</span>
+      </div>
+      <div id="cdWrap" hidden>
+        <div class="cd" id="cdBoxes" role="timer" aria-label="Time remaining until your exam">
+          <div class="cd-box"><div class="cd-num" id="cdD">00</div><div class="cd-lab">Days</div></div>
+          <div class="cd-box"><div class="cd-num" id="cdH">00</div><div class="cd-lab">Hours</div></div>
+          <div class="cd-box"><div class="cd-num" id="cdM">00</div><div class="cd-lab">Minutes</div></div>
+          <div class="cd-box"><div class="cd-num" id="cdS">00</div><div class="cd-lab">Seconds</div></div>
+        </div>
+        <div class="cd-when" id="cdWhen"></div>
+      </div>
+      <div class="cd-empty" id="cdEmpty">
+        No exam date set yet. Add your exam date and start time in Settings and the countdown starts ticking here.
+        <div style="margin-top:10px"><button class="btn ghost sm" type="button" id="cdGoSettings">Open Settings</button></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
         <h2>Progress this week</h2>
         <span class="hint" id="weekRangeLabel"></span>
       </div>
@@ -341,26 +361,6 @@
       <div id="homePerf"></div>
       <div style="margin-top:12px">
         <button class="btn ghost sm" type="button" id="homePerfMore">Add or view exam scores</button>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="card-head">
-        <h2>Exam countdown</h2>
-        <span class="hint" id="cdHint">live, to the second</span>
-      </div>
-      <div id="cdWrap" hidden>
-        <div class="cd" id="cdBoxes" role="timer" aria-label="Time remaining until your exam">
-          <div class="cd-box"><div class="cd-num" id="cdD">00</div><div class="cd-lab">Days</div></div>
-          <div class="cd-box"><div class="cd-num" id="cdH">00</div><div class="cd-lab">Hours</div></div>
-          <div class="cd-box"><div class="cd-num" id="cdM">00</div><div class="cd-lab">Minutes</div></div>
-          <div class="cd-box"><div class="cd-num" id="cdS">00</div><div class="cd-lab">Seconds</div></div>
-        </div>
-        <div class="cd-when" id="cdWhen"></div>
-      </div>
-      <div class="cd-empty" id="cdEmpty">
-        No exam date set yet. Add your exam date and start time in Settings and the countdown starts ticking here.
-        <div style="margin-top:10px"><button class="btn ghost sm" type="button" id="cdGoSettings">Open Settings</button></div>
       </div>
     </div>
 
@@ -659,7 +659,7 @@
   'use strict';
 
   var STORE_KEY = 'studysprint.v1';
-  var BUILD = 'v1.4 · build 13 Dec 2026';
+  var BUILD = 'v1.5 · build 13 Dec 2026';
 
   /* ---------------- date helpers ---------------- */
   function pad2(n) { return String(n).padStart(2, '0'); }

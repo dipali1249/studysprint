@@ -65,7 +65,8 @@ Log the marks you actually get, per subject, and watch the trend:
 
 - **Focus timer** — a 25-minute Pomodoro that pre-fills the log form when it finishes.
 - **Study streak** — consecutive days with at least one session.
-- **Exam countdown clock** — set an exam date **and start time** in Settings and the dashboard shows a
+- **Exam countdown clock** — sits at the top of the Home tab, directly above the weekly progress bar. Set
+  an exam date **and start time** in Settings and the dashboard shows a
   live `days : hours : minutes : seconds` clock ticking down to it, with the date and a plain-English
   summary ("2 days, 16 hours to go"). The boxes turn red inside the last 24 hours; once the exam has
   started they hold at `00` and say so instead of counting into negative numbers. It also appears as a
@@ -166,7 +167,7 @@ Test the live link in a private/incognito window to confirm it opens without a l
 
 ## Tested behaviour
 
-Checked in headless Chromium against a served copy of `index.html`, 87 assertions, no console errors:
+Checked in headless Chromium against a served copy of `index.html`, 88 assertions, no console errors:
 
 - Seeded week total `4h 55m`, goal `10h`, streak `7 days`, weakest subject `Science`, progress `49%`.
 - Empty submit flags all four required fields; future date, negative minutes and a pre-2000 date are
@@ -178,6 +179,7 @@ Checked in headless Chromium against a served copy of `index.html`, 87 assertion
 - Search for "maths" returns 3 rows; a From-date filter returns 4; clearing restores 13.
 - Deleting the session restores the earlier totals; 12 rows remain.
 - Changing the goal to 6h recalculates the progress bar and the shortfall alert ("35 minutes short").
+- Home card order is Exam countdown › Progress this week › Smart alerts (checked by DOM position).
 - Exam countdown: empty state before a date is set; with an exam 3 days away at 09:30 it reads
   `02 : 16 : 23 : 49`, matching the real time remaining within 0.5 s, and the seconds tick each second.
   Date and time survive a reload; a past exam shows `00` and "Your exam started on…" rather than a
@@ -204,4 +206,4 @@ Checked in headless Chromium against a served copy of `index.html`, 87 assertion
   buttons.
 - If a browser blocks local storage (some private windows), the app shows a warning banner instead of
   failing silently.
-- Build stamp: `v1.4 · build 13 Dec 2026`, shown in the footer of the app.
+- Build stamp: `v1.5 · build 13 Dec 2026`, shown in the footer of the app.
