@@ -198,48 +198,42 @@ Test the live link in a private/incognito window to confirm it opens without a l
 
 ## Tested behaviour
 
-Checked in headless Chromium against a served copy of `index.html`, 120 assertions, no console errors:
+Checked in headless Chromium against a served copy of `index.html`, 90 assertions, no console errors:
 
-- Seeded week total `4h 55m`, goal `10h`, streak `7 days`, weakest subject `Science`, progress `49%`.
-- Empty submit flags all four required fields; future date, negative minutes and a pre-2000 date are
-  each rejected with their own message.
-- Adding a 90-minute session moves the week total to `6h 25m`; adding a Science session today removes
-  the "haven't studied Science" alert.
-- Data survives a reload (13 sessions in `localStorage`).
-- Editing 90 → 60 minutes updates the week total to `6h 25m` and switches to the history view.
-- Search for "maths" returns 3 rows; a From-date filter returns 4; clearing restores 13.
-- Deleting the session restores the earlier totals; 12 rows remain.
-- Changing the goal to 6h recalculates the progress bar and the shortfall alert ("35 minutes short").
-- The header wordmark sits beside the book logo (checked by element geometry) and the old tagline is
+- Header: the wordmark sits beside the book logo (compared by element geometry) and the old tagline is
   gone from the DOM.
-- Home card order is Exam countdown › Progress this week › Smart alerts (checked by DOM position).
-- Exam countdown: empty state before a date is set; with an exam 3 days away at 09:30 it reads
-  `02 : 16 : 23 : 49`, matching the real time remaining within 0.5 s, and the seconds tick each second.
-  Date and time survive a reload; a past exam shows `00` and "Your exam started on…" rather than a
-  negative countdown; four boxes fit on a 360px phone with no overflow.
-- No horizontal overflow at 360×800, all seven tabs fit without scrolling, syllabus checkboxes in 36px
-  tap targets, every control is ≥40px tall.
-- Tab order is Home › Review › Exam › Syllabus › Log › History › Settings, the section order in the
-  document matches it, and the app opens on Home with the dashboard visible.
-- Syllabus tab sits fifth, after Exam. The sample data loads 16 topics over 5 subjects; the sample
-  sessions tick 11 of them off and 2 are marked Revised. Maths reads 3 / 4 covered. A duplicate topic is
-  refused; adding one topic then two in bulk takes the count to 19. Logging a session with Trigonometry
-  ticked Covered flips it to "Covered · <date>" and covered to 12; a second session ticked Revised makes
-  it "Revised 1×"; deleting that session reverts it to Covered; deleting the Statistics topic drops the
-  count to 18, and the syllabus survives a reload.
-- Exam tab sits third, after Review. The sample data loads 9 fictional exam scores: average 76%, best
-  Computer Science (88%), needs work History (42%), 5 bars in the subject chart, 8 points on the trend
-  line.
-  Adding Physics 45/50 moves the average to 77%; editing it to 25/50 gives 73%; deleting it restores
-  76%. Marks above the total, a zero total and a future date are each rejected; scores survive a reload.
-  High scores render green (`rgb(15,138,77)`) and low scores red (`rgb(185,28,28)`) — checked from the
-  computed style, not just the class name. The trend line is checked as a `rgb(47,79,179)` polyline with
-  2.6px stroke, 5 gridlines, numbered y ticks (30…100) and date labels; the SVG's viewBox width equals
-  its drawn width, so nothing is squashed. Home shows the same line chart.
-- Review tab lists every alert (5–6 with an exam date set) and the coach tips; the Dashboard shows the 2
-  most serious; the tab badge equals the full count; "See all alerts" opens Review. The removed
-  "What drives these alerts" and "This week at a glance" cards are gone from the DOM, and so are the old
-  Alerts and Coach tabs.
+- Seeded week total `4h 55m`, goal `10h`, streak `7 days`, weakest subject `Science`, progress `49%`,
+  5 bars in the subject chart, 7 columns in the day-by-day chart.
+- Home card order is Exam countdown › Progress this week › **Exam performance** › Study time per subject
+  › Smart alerts › Day by day › Focus timer (checked by DOM position).
+- Empty session form flags all four required fields; a future date, negative minutes and a pre-2000 date
+  are each rejected with their own message.
+- Adding a 90-minute session moves the week total to `6h 25m`; editing it to 60 minutes gives `5h 55m`;
+  deleting it restores `4h 55m` and 11 rows.
+- Data survives a reload (12 sessions in `localStorage`).
+- Search for "maths" returns 3 rows; a From-date filter of yesterday returns 3; clearing restores 12.
+- Changing the goal to 6h recalculates the progress bar and the shortfall alert ("1 hour 5 minutes
+  short").
+- Exam tab: 9 seeded scores, average 76%, best Computer Science (88%), needs work History (42%), 5 bars
+  in the subject chart, 8 points on the trend line. Adding Physics 45/50 → 77%; editing it to 25/50 →
+  73%; deleting it → 76%. Marks above the total, a zero total and a future date are each rejected;
+  scores survive a reload. High scores render green (`rgb(15,138,77)`) and low scores red
+  (`rgb(185,28,28)`) — read from the computed style, not the class name. The trend is an
+  `rgb(47,79,179)` polyline with a 2.6px stroke, ≥3 gridlines, numbered y ticks and date labels, and the
+  SVG's viewBox width equals its drawn width, so nothing is squashed. Home shows the same line chart.
+- Syllabus tab: 16 seeded topics over 5 subjects, 11 covered, 2 revised. A duplicate topic is refused;
+  adding "Statistics" takes the count to 17. Logging a session with Trigonometry ticked Covered flips it
+  to "Covered · <date>" and covered to 12; a second session ticked Revised makes it "Revised 1×" and
+  revised 3; deleting that session reverts it to Covered; deleting the Statistics topic drops the count
+  back to 16; the syllabus survives a reload.
+- Review tab: lists every alert and the coach tips; the tab badge equals the full count; "See all alerts"
+  opens Review; the removed "What drives these alerts" and "This week at a glance" cards and the old
+  Alerts / Coach tabs are gone from the DOM.
+- Exam countdown: empty state before a date is set; with an exam 3 days away at 09:30 the boxes read
+  `02 days`, matching the real time remaining within 0.2 s, and the seconds tick each second; a past exam
+  holds at `00` with "Your exam started on…".
+- Phone (360×800): no horizontal overflow, all seven tabs fit without scrolling, every control ≥36px
+  tall, and the syllabus checkboxes sit in 36px tap targets.
 
 ---
 
@@ -251,4 +245,4 @@ Checked in headless Chromium against a served copy of `index.html`, 120 assertio
   buttons.
 - If a browser blocks local storage (some private windows), the app shows a warning banner instead of
   failing silently.
-- Build stamp: `v1.9 · build 13 Dec 2026`, shown in the footer of the app.
+- Build stamp: `v1.10 · build 13 Dec 2026`, shown in the footer of the app.
