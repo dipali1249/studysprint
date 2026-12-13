@@ -40,7 +40,11 @@ which subjects need more revision. StudySprint turns a plain daily log into thre
 
 - **Focus timer** — a 25-minute Pomodoro that pre-fills the log form when it finishes.
 - **Study streak** — consecutive days with at least one session.
-- **Exam countdown** — set an exam date in Settings and it appears as an alert.
+- **Exam countdown clock** — set an exam date **and start time** in Settings and the dashboard shows a
+  live `days : hours : minutes : seconds` clock ticking down to it, with the date and a plain-English
+  summary ("2 days, 16 hours to go"). The boxes turn red inside the last 24 hours; once the exam has
+  started they hold at `00` and say so instead of counting into negative numbers. It also appears as a
+  date-based alert alongside the others.
 - **Study coach** — rule-based suggestions built from your own dashboard numbers (hours still needed
   and how to split them, which subject to revise next, which subject is under-served, session length
   advice). It is a transparent set of rules, not an AI model.
@@ -120,7 +124,7 @@ Test the live link in a private/incognito window to confirm it opens without a l
 
 ## Tested behaviour
 
-Checked in headless Chromium against a served copy of `index.html`, 37 assertions, no console errors:
+Checked in headless Chromium against a served copy of `index.html`, 48 assertions, no console errors:
 
 - Seeded week total `4h 55m`, goal `10h`, streak `7 days`, weakest subject `Science`, progress `49%`.
 - Empty submit flags all four required fields; future date, negative minutes and a pre-2000 date are
@@ -132,6 +136,10 @@ Checked in headless Chromium against a served copy of `index.html`, 37 assertion
 - Search for "maths" returns 3 rows; a From-date filter returns 4; clearing restores 13.
 - Deleting the session restores the earlier totals; 12 rows remain.
 - Changing the goal to 6h recalculates the progress bar and the shortfall alert ("35 minutes short").
+- Exam countdown: empty state before a date is set; with an exam 3 days away at 09:30 it reads
+  `02 : 16 : 23 : 49`, matching the real time remaining within 0.5 s, and the seconds tick each second.
+  Date and time survive a reload; a past exam shows `00` and "Your exam started on…" rather than a
+  negative countdown; four boxes fit on a 360px phone with no overflow.
 - No horizontal overflow at 360×800, all four tabs fit without scrolling, every control is ≥40px tall.
 
 ---
@@ -139,7 +147,8 @@ Checked in headless Chromium against a served copy of `index.html`, 37 assertion
 ## Notes for the reviewer
 
 - All data is fictional and lives only in the reviewer's browser. Clearing site data resets the app.
-- Export/Import JSON in Settings lets you move your log between devices without an account.
+- Export/Import JSON in Settings lets you move your log (and your exam date and time) between devices
+  without an account.
 - If a browser blocks local storage (some private windows), the app shows a warning banner instead of
   failing silently.
-- Build stamp: `v1.0 · build 12 Dec 2026`, shown in the footer of the app.
+- Build stamp: `v1.1 · build 13 Dec 2026`, shown in the footer of the app.

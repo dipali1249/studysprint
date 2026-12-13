@@ -162,6 +162,16 @@
   .icon-btn.del:hover{background:var(--bad-soft);color:var(--bad);border-color:#f1c4bf}
   .count{font-size:13px;color:var(--muted);margin-bottom:10px}
 
+  /* ---------- exam countdown ---------- */
+  .cd{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  .cd-box{background:linear-gradient(180deg,#312e81,#1e1b4b);color:#fff;border-radius:14px;padding:12px 4px;text-align:center}
+  .cd-num{font-size:27px;font-weight:750;font-variant-numeric:tabular-nums;letter-spacing:-.02em;line-height:1.1}
+  .cd-lab{font-size:10px;text-transform:uppercase;letter-spacing:.09em;opacity:.72;margin-top:5px}
+  .cd-when{font-size:13px;color:var(--muted);margin-top:11px}
+  .cd-empty{font-size:13.5px;color:var(--muted)}
+  .cd-urgent .cd-box{background:linear-gradient(180deg,#b91c1c,#7f1d17)}
+  .btn.sm{padding:8px 12px;min-height:38px;font-size:13.5px}
+
   /* ---------- timer ---------- */
   .timer{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
   .clock{font-size:34px;font-weight:750;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
@@ -288,6 +298,26 @@
     <div class="card">
       <div class="card-head"><h2>Study coach</h2><span class="hint">rule-based tips from your own data</span></div>
       <div id="coach"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h2>Exam countdown</h2>
+        <span class="hint" id="cdHint">live, to the second</span>
+      </div>
+      <div id="cdWrap" hidden>
+        <div class="cd" id="cdBoxes" role="timer" aria-label="Time remaining until your exam">
+          <div class="cd-box"><div class="cd-num" id="cdD">00</div><div class="cd-lab">Days</div></div>
+          <div class="cd-box"><div class="cd-num" id="cdH">00</div><div class="cd-lab">Hours</div></div>
+          <div class="cd-box"><div class="cd-num" id="cdM">00</div><div class="cd-lab">Minutes</div></div>
+          <div class="cd-box"><div class="cd-num" id="cdS">00</div><div class="cd-lab">Seconds</div></div>
+        </div>
+        <div class="cd-when" id="cdWhen"></div>
+      </div>
+      <div class="cd-empty" id="cdEmpty">
+        No exam date set yet. Add your exam date and start time in Settings and the countdown starts ticking here.
+        <div style="margin-top:10px"><button class="btn ghost sm" type="button" id="cdGoSettings">Open Settings</button></div>
+      </div>
     </div>
 
     <div class="card">
@@ -419,7 +449,12 @@
         <div class="field">
           <label for="examDate">Exam date (optional)</label>
           <input type="date" id="examDate">
-          <div class="help">Adds a countdown to the dashboard.</div>
+          <div class="help">Adds a live countdown to the dashboard.</div>
+        </div>
+        <div class="field">
+          <label for="examTime">Exam start time</label>
+          <input type="time" id="examTime">
+          <div class="help">Local time, 24-hour. Used by the exam countdown.</div>
         </div>
       </div>
       <div class="form-actions"><button class="btn" type="button" id="goalSave">Save settings</button></div>
@@ -451,7 +486,7 @@
   'use strict';
 
   var STORE_KEY = 'studysprint.v1';
-  var BUILD = 'v1.0 · build 12 Dec 2026';
+  var BUILD = 'v1.1 · build 13 Dec 2026';
 
   /* ---------------- date helpers ---------------- */
   function pad2(n) { return String(n).padStart(2, '0'); }
@@ -510,7 +545,7 @@
 
   /* ---------------- state ---------------- */
   var storageOK = true;
-  var state = { sessions: [], goalHours: 10, examDate: '' };
+  var state = { sessions: [], goalHours: 10, examDate: '', examTime: '09:00' };
   var editingId = null;
   var confValue = null;
   var filters = { subject: '', from: '', to: '', q: '' };
@@ -528,6 +563,7 @@
       state.sessions = Array.isArray(p.sessions) ? p.sessions.filter(isValidSession) : [];
       state.goalHours = (typeof p.goalHours === 'number' && p.goalHours > 0) ? p.goalHours : 10;
       state.examDate = (typeof p.examDate === 'string' && parseISO(p.examDate)) ? p.examDate : '';
+      state.examTime = (typeof p.examTime === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(p.examTime)) ? p.examTime : '09:00';
       return true;
     } catch (e) { return false; }
   }
@@ -546,7 +582,8 @@
       localStorage.setItem(STORE_KEY, JSON.stringify({
         sessions: state.sessions,
         goalHours: state.goalHours,
-        examDate: state.examDate
+        examDate: state.examDate,
+        examTime: state.examTime
       }));
       storageOK = true;
       document.getElementById('storageWarn').classList.remove('show');
@@ -711,7 +748,7 @@
       if (left !== null && left >= 0) {
         out.push({
           kind: left <= 7 ? 'warn' : 'info', ico: '📝',
-          html: left === 0 ? 'Exam day is today. Good luck!' : '<strong>' + left + ' day' + (left === 1 ? '' : 's') + '</strong> until your exam on ' + prettyDate(state.examDate) + '.'
+          html: left === 0 ? 'Exam day is today at ' + fmtClock(state.examTime) + '. Good luck!' : '<strong>' + left + ' day' + (left === 1 ? '' : 's') + '</strong> until your exam on ' + prettyDate(state.examDate) + ' at ' + fmtClock(state.examTime) + '.'
         });
       }
     }
@@ -763,6 +800,70 @@
     return tips.slice(0, 4);
   }
 
+  /* ---------------- exam countdown ---------------- */
+  function fmtClock(hhmm) {
+    var p = String(hhmm || '09:00').split(':');
+    var h = Number(p[0]), m = Number(p[1]);
+    if (!isFinite(h) || !isFinite(m)) return '09:00';
+    var ap = h >= 12 ? 'PM' : 'AM';
+    var h12 = h % 12 === 0 ? 12 : h % 12;
+    return h12 + ':' + pad2(m) + ' ' + ap;
+  }
+
+  function examDateTime() {
+    if (!state.examDate) return null;
+    var d = parseISO(state.examDate);
+    if (!d) return null;
+    var t = String(state.examTime || '09:00').split(':');
+    var hh = Number(t[0]), mm = Number(t[1]);
+    d.setHours(isFinite(hh) ? hh : 9, isFinite(mm) ? mm : 0, 0, 0);
+    return d;
+  }
+
+  function renderExamClock() {
+    var wrap = document.getElementById('cdWrap');
+    var empty = document.getElementById('cdEmpty');
+    var boxes = document.getElementById('cdBoxes');
+    var when = examDateTime();
+
+    if (!when) {
+      wrap.hidden = true;
+      empty.hidden = false;
+      return;
+    }
+    wrap.hidden = false;
+    empty.hidden = true;
+
+    var diff = when.getTime() - Date.now();
+    var total = Math.max(0, Math.floor(diff / 1000));
+    var dd = Math.floor(total / 86400);
+    var hh = Math.floor((total % 86400) / 3600);
+    var mm = Math.floor((total % 3600) / 60);
+    var ss = total % 60;
+
+    document.getElementById('cdD').textContent = pad2(dd);
+    document.getElementById('cdH').textContent = pad2(hh);
+    document.getElementById('cdM').textContent = pad2(mm);
+    document.getElementById('cdS').textContent = pad2(ss);
+
+    var when2 = document.getElementById('cdWhen');
+    boxes.classList.toggle('cd-urgent', diff > 0 && total <= 86400);
+
+    if (diff <= 0) {
+      document.getElementById('cdHint').textContent = 'exam started';
+      when2.textContent = 'Your exam started on ' + prettyDate(state.examDate) + ' at ' + fmtClock(state.examTime) + '.';
+    } else {
+      document.getElementById('cdHint').textContent = 'live, to the second';
+      var bits = [];
+      if (dd) bits.push(dd + (dd === 1 ? ' day' : ' days'));
+      if (hh) bits.push(hh + (hh === 1 ? ' hour' : ' hours'));
+      if (!dd && mm) bits.push(mm + (mm === 1 ? ' minute' : ' minutes'));
+      var left = bits.length ? bits.join(', ') + ' to go' : 'less than a minute to go';
+      when2.textContent = 'Exam on ' + prettyDate(state.examDate) + ' at ' + fmtClock(state.examTime) +
+        ' · ' + left + (dd <= 1 ? ' — good luck!' : '.');
+    }
+  }
+
   /* ---------------- rendering ---------------- */
   var ICONS = {
     warn: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.5V12l3 2"/></svg>',
@@ -781,6 +882,7 @@
   }
 
   function renderAll() {
+    renderExamClock();
     renderKPIs();
     renderProgress();
     renderSubjectChart();
@@ -1013,6 +1115,8 @@
     if (document.activeElement !== g) g.value = String(state.goalHours);
     var e = document.getElementById('examDate');
     if (document.activeElement !== e) e.value = state.examDate || '';
+    var et = document.getElementById('examTime');
+    if (document.activeElement !== et) et.value = state.examTime || '09:00';
     var d = document.getElementById('date');
     if (!d.value) d.value = todayISO();
   }
@@ -1256,6 +1360,8 @@
     state.goalHours = Math.round(n * 2) / 2;
     var ex = document.getElementById('examDate').value;
     state.examDate = (ex && parseISO(ex)) ? ex : '';
+    var et = document.getElementById('examTime').value;
+    state.examTime = /^([01]\d|2[0-3]):[0-5]\d$/.test(et) ? et : '09:00';
     saveState();
     renderAll();
     var dm = document.getElementById('dataMsg');
@@ -1266,7 +1372,7 @@
   }
 
   function exportData() {
-    var blob = new Blob([JSON.stringify({ sessions: state.sessions, goalHours: state.goalHours, examDate: state.examDate }, null, 2)], { type: 'application/json' });
+    var blob = new Blob([JSON.stringify({ sessions: state.sessions, goalHours: state.goalHours, examDate: state.examDate, examTime: state.examTime }, null, 2)], { type: 'application/json' });
     var url = URL.createObjectURL(blob);
     var a = document.createElement('a');
     a.href = url;
@@ -1292,6 +1398,7 @@
         state.sessions = good;
         if (p && typeof p.goalHours === 'number' && p.goalHours > 0) state.goalHours = p.goalHours;
         if (p && typeof p.examDate === 'string' && parseISO(p.examDate)) state.examDate = p.examDate;
+        if (p && typeof p.examTime === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(p.examTime)) state.examTime = p.examTime;
         saveState();
         renderAll();
         dm.style.color = 'var(--ok)';
@@ -1380,6 +1487,13 @@
       dm.textContent = 'All sessions deleted.';
       dm.classList.add('show');
     });
+
+    // exam countdown
+    document.getElementById('cdGoSettings').addEventListener('click', function () {
+      showView('settings');
+      document.getElementById('examDate').focus();
+    });
+    setInterval(renderExamClock, 1000);
 
     // timer
     document.getElementById('timerStart').addEventListener('click', toggleTimer);
