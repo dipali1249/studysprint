@@ -8,7 +8,8 @@ a weekly study-hours goal.
 
 - **Live app:** https://dipali1249.github.io/studysprint/ *(works once GitHub Pages is enabled — see Run it)*
 - **Repository:** https://github.com/dipali1249/studysprint
-- **Demo video (2–3 min):** `<!-- add your unlisted YouTube / Drive link here -->`
+- **Demo video (2–3 min):** `<!-- paste your unlisted YouTube / Drive link here -->` — the finished
+  file is `StudySprint-demo.mp4` in this repository; upload it and paste the link above.
 
 ---
 
@@ -150,6 +151,7 @@ network calls, no API keys or secrets in the repository.
 ```
 index.html    the whole app (HTML + CSS + JS, no dependencies)
 README.md     this file
+StudySprint-demo.mp4   the 2:36 submission video (English narration, 1280x720)
 screenshot-dashboard-desktop.png
 screenshot-dashboard-mobile.png
 screenshot-log-mobile.png
@@ -198,6 +200,20 @@ Test the live link in a private/incognito window to confirm it opens without a l
 | ![Syllabus tab](screenshot-syllabus-desktop.png) | ![Syllabus tab on a phone](screenshot-syllabus-mobile.png) |
 
 ---
+
+## Demo video
+
+`StudySprint-demo.mp4` — 2 minutes 36 seconds, 1280×720, English narration, screen recording of the
+real app:
+
+| Time | Scene |
+|---|---|
+| 0:00 | The problem, and what StudySprint does about it |
+| 0:20 | Who it helps — shown on a 360px phone frame |
+| 0:35 | Features 1–4: add with validation, saved history, edit/delete, filter and search |
+| 1:20 | Features 5–6: weekly goal and date-based alerts, plus the Exam and Syllabus tabs |
+| 1:52 | How it was built, and the bug that took longest to fix |
+| 2:25 | What I would add next |
 
 ## Tested behaviour
 
