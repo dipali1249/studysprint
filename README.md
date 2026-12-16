@@ -72,17 +72,18 @@ Log the marks you actually get, per subject, and watch the trend:
   zero or less, a total above 1000, and marks higher than the total.
 - **Per-subject performance** — average score as a percentage, colour-banded green (≥75%), amber
   (50–74%) and red (<50%), so a weak subject is obvious at a glance.
-- **Score trend** — every exam you logged **this year**, oldest to newest, with no cap on how many
-  points it draws: a light green line joining dark green point markers, on black axes with arrow heads
-  and tick marks (one tick per exam). No gridlines or axis labels, so the shape of the year is what you
-  see; the caption carries the numbers — "2026 · 9 exams · 42%–91%" — and hovering a point shows the
-  subject, exam name, date, marks and percentage. It is inline SVG drawn at the container's real pixel
-  width, redrawn on resize and when the tab opens.
+- **Score trend** — every exam from the **last 365 days** (today and the 364 days before it), oldest to
+  newest, with no cap on how many points it draws: a light green line joining dark green point markers,
+  on black axes with arrow heads and tick marks (one tick per exam). No gridlines or axis labels, so the
+  shape is what you see; the caption carries the numbers — "last 365 days · 9 exams · 42%–91%" — and
+  hovering a point shows the subject, exam name, date, marks and percentage. Older exams stay in the
+  saved list but drop off the chart. It is inline SVG drawn at the container's real pixel width, redrawn
+  on resize and when the tab opens.
 - **KPIs** — exams logged, average score, best subject, and the subject that needs work.
 - **Saved scores** — newest first, each with its percentage pill and edit/delete buttons; charts, KPIs
   and the Home graph update immediately.
-- **On Home** — an *Exam performance* card shows the same year-long line chart, compact, captioned
-  "2026 · 9 exams · average 76%", with a button that opens the Exam tab.
+- **On Home** — an *Exam performance* card shows the same 365-day line chart, compact, captioned
+  "last 365 days · 9 exams · average 76%", with a button that opens the Exam tab.
 
 ### Bonus features
 
@@ -200,7 +201,7 @@ Test the live link in a private/incognito window to confirm it opens without a l
 
 ## Tested behaviour
 
-Checked in headless Chromium against a served copy of `index.html`, 95 assertions, no console errors:
+Checked in headless Chromium against a served copy of `index.html`, 97 assertions, no console errors:
 
 - Header: the wordmark sits beside the book logo (compared by element geometry) and the old tagline is
   gone from the DOM.
@@ -223,8 +224,10 @@ Checked in headless Chromium against a served copy of `index.html`, 95 assertion
   (`rgb(185,28,28)`) — read from the computed style, not the class name. The trend is an
   `rgb(165,214,167)` polyline at 2.2px with `rgb(46,125,50)` markers, two axes with arrow heads, 14 tick
   marks, zero gridlines and zero text labels, and its viewBox width equals its drawn width. It plots all
-  9 exams of the year, grows to 10 when another is added (no 8-point cap) and is captioned
-  "2026 · 9 exams · 42%–91%". Home shows the same year chart, captioned "2026 · 9 exams · average 76%".
+  9 exams of the last 365 days, grows to 10 when another is added (no 8-point cap) and is captioned
+  "last 365 days · 9 exams · 42%–91%". Home shows the same chart, captioned "last 365 days · 9 exams ·
+  average 76%". An exam dated 400 days ago stays in the saved list (10 rows) but is not plotted (still
+  9 points), so the window is exactly 365 days.
 - Syllabus tab: 16 seeded topics over 5 subjects, 11 covered, 2 revised. A duplicate topic is refused;
   adding "Statistics" takes the count to 17. Logging a session with Trigonometry ticked Covered flips it
   to "Covered · <date>" and covered to 12; a second session ticked Revised makes it "Revised 1×" and
@@ -249,4 +252,4 @@ Checked in headless Chromium against a served copy of `index.html`, 95 assertion
   buttons.
 - If a browser blocks local storage (some private windows), the app shows a warning banner instead of
   failing silently.
-- Build stamp: `v1.11 · build 16 Dec 2026`, shown in the footer of the app.
+- Build stamp: `v1.12 · build 16 Dec 2026`, shown in the footer of the app.

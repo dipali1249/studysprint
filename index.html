@@ -500,7 +500,7 @@
     </div>
 
     <div class="card">
-      <div class="card-head"><h2>Score trend</h2><span class="hint" id="examTrendHint">every exam this year, oldest to newest</span></div>
+      <div class="card-head"><h2>Score trend</h2><span class="hint" id="examTrendHint">every exam from the last 365 days, oldest to newest</span></div>
       <div id="examTrendChart"></div>
     </div>
 
@@ -745,7 +745,7 @@
   'use strict';
 
   var STORE_KEY = 'studysprint.v1';
-  var BUILD = 'v1.11 · build 16 Dec 2026';
+  var BUILD = 'v1.12 · build 16 Dec 2026';
 
   /* ---------------- date helpers ---------------- */
   function pad2(n) { return String(n).padStart(2, '0'); }
@@ -1510,7 +1510,7 @@
     var yAt = function (v) { return baseY - ((v - yMin) / (yMax - yMin)) * innerH; };
 
     var svg = '<svg class="linechart" viewBox="0 0 ' + width + ' ' + height + '" width="100%" height="' + height +
-      '" role="img" aria-label="Exam scores as a percentage across the year">';
+      '" role="img" aria-label="Exam scores as a percentage over the last 365 days">';
 
     // y axis, arrow head at the top
     svg += '<line class="chart-axis" x1="' + padL + '" y1="' + baseY + '" x2="' + padL + '" y2="' + (padT - 2) +
@@ -1566,10 +1566,10 @@
     box.innerHTML = trendSVG(list, width, height);
   }
 
-  // every exam logged in the current calendar year, oldest first
+  // every exam in the last 365 days (today and the 364 days before it), oldest first
   function yearExams() {
-    var y = String(new Date().getFullYear());
-    return sortedExams(state.exams.filter(function (x) { return String(x.date).slice(0, 4) === y; })).reverse();
+    var to = todayISO(), from = shiftISO(to, -364);
+    return sortedExams(state.exams.filter(function (x) { return x.date >= from && x.date <= to; })).reverse();
   }
 
   function renderExamCharts() {
@@ -1580,14 +1580,14 @@
     var hint = document.getElementById('examTrendHint');
     if (list.length) {
       var pcts = list.map(pctOf);
-      hint.textContent = String(new Date().getFullYear()) + ' · ' + list.length +
+      hint.textContent = 'last 365 days · ' + list.length +
         (list.length === 1 ? ' exam' : ' exams') + ' · ' + Math.round(Math.min.apply(null, pcts)) + '%–' +
         Math.round(Math.max.apply(null, pcts)) + '%';
     } else {
-      hint.textContent = 'no exam scores this year';
+      hint.textContent = 'no exam scores in the last 365 days';
     }
     renderTrendInto(document.getElementById('examTrendChart'), list, 220,
-      'No exam scores in ' + new Date().getFullYear() + ' yet. Add one above and the chart will appear.');
+      'No exam scores in the last 365 days yet. Add one above and the chart will appear.');
   }
 
   function renderHomePerf() {
@@ -1595,13 +1595,13 @@
     var hint = document.getElementById('homePerfHint');
     var list = yearExams();
     if (!list.length) {
-      hint.textContent = 'no exam scores this year';
-      renderTrendInto(box, [], 150, 'No exam scores in ' + new Date().getFullYear() + ' yet. Open the Exam tab to add your first score.');
+      hint.textContent = 'no exam scores in the last 365 days';
+      renderTrendInto(box, [], 150, 'No exam scores in the last 365 days yet. Open the Exam tab to add your first score.');
       return;
     }
     var pcts = list.map(pctOf);
     var avg = pcts.reduce(function (a, b) { return a + b; }, 0) / pcts.length;
-    hint.textContent = String(new Date().getFullYear()) + ' · ' + list.length +
+    hint.textContent = 'last 365 days · ' + list.length +
       (list.length === 1 ? ' exam' : ' exams') + ' · average ' + Math.round(avg) + '%';
     renderTrendInto(box, list, 150, '');
   }
