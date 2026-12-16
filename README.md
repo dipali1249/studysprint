@@ -1,5 +1,7 @@
 # StudySprint — Smart Study Planner
 
+**Participant: Swadesh Maity**
+
 A browser-based study tracker for the **IAIB 2026** screening round. Log study sessions, see where
 your hours actually go, spot the subject you are weakest at or neglecting, and track progress towards
 a weekly study-hours goal.
@@ -151,7 +153,7 @@ network calls, no API keys or secrets in the repository.
 ```
 index.html    the whole app (HTML + CSS + JS, no dependencies)
 README.md     this file
-StudySprint-demo.mp4   the 2:36 submission video (English narration, 1280x720)
+StudySprint-demo.mp4   the 2:37 submission video (English narration, 1280x720)
 screenshot-dashboard-desktop.png
 screenshot-dashboard-mobile.png
 screenshot-log-mobile.png
@@ -203,17 +205,17 @@ Test the live link in a private/incognito window to confirm it opens without a l
 
 ## Demo video
 
-`StudySprint-demo.mp4` — 2 minutes 36 seconds, 1280×720, English narration, screen recording of the
-real app:
+`StudySprint-demo.mp4` — 2 minutes 37 seconds, 1280×720, English narration by Swadesh Maity, screen
+recording of the real app:
 
 | Time | Scene |
 |---|---|
 | 0:00 | The problem, and what StudySprint does about it |
 | 0:20 | Who it helps — shown on a 360px phone frame |
-| 0:35 | Features 1–4: add with validation, saved history, edit/delete, filter and search |
-| 1:20 | Features 5–6: weekly goal and date-based alerts, plus the Exam and Syllabus tabs |
-| 1:52 | How it was built, and the bug that took longest to fix |
-| 2:25 | What I would add next |
+| 0:36 | Features 1–4: add with validation, saved history, edit/delete, filter and search |
+| 1:21 | Features 5–6: weekly goal and date-based alerts, plus the Exam and Syllabus tabs |
+| 1:53 | How it was built, and the bug that took longest to fix |
+| 2:26 | What I would add next |
 
 ## Tested behaviour
 
