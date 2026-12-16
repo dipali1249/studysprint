@@ -33,7 +33,7 @@ which subjects need more revision. StudySprint turns a plain daily log into thre
 | **F2** | Saved history, newest first | All records are listed newest first (date, then time added). Stored in `localStorage` under the key `studysprint.v1`, so entries survive a refresh, a reopen and a phone restart. No account, no backend. |
 | **F3** | Edit and delete | Pencil / bin buttons on every row. Editing opens the same form pre-filled; after saving, every total, chart, progress bar and alert is recalculated and redrawn immediately. Deletes ask for confirmation. |
 | **F4** | Filter or search | Filter by subject, by a From/To date range, and free-text search across subject and topic — all three combine, with a live match count and total minutes. |
-| **F5** | Goal and dashboard | A weekly target in hours (default 10, editable 1–80) drives a progress bar with percentage and "time left", plus KPI cards, a per-subject bar chart and a 7-day column chart. |
+| **F5** | Goal and dashboard | A weekly target in hours (default 10, any positive value — **no upper limit**) drives a progress bar with percentage and "time left", plus KPI cards, a per-subject bar chart and a 7-day column chart. |
 | **F6** | Smart alerts | On the Dashboard (top two, most serious first) and in full on the **Review** tab, with a live count badge on the tab. Six alert rules, all recomputed from live data: (1) each subject not studied for ≥3 days, with the number of days and last date; (2) how far you are from this week's target, or confirmation that you passed it; (3) weakest subject by average confidence; (4) nothing logged today / an inactivity gap in days; (5) study streak; (6) exam countdown. Alerts 1, 2, 4 and 6 change the moment a session is added, edited or deleted. |
 
 ### Navigation
@@ -72,15 +72,17 @@ Log the marks you actually get, per subject, and watch the trend:
   zero or less, a total above 1000, and marks higher than the total.
 - **Per-subject performance** — average score as a percentage, colour-banded green (≥75%), amber
   (50–74%) and red (<50%), so a weak subject is obvious at a glance.
-- **Score trend** — a line chart of your last 8 exams, oldest to newest: a blue line with a filled
-  point per exam, horizontal gridlines, numbered y-axis ticks and dates along the x-axis. Hovering a
-  point shows the subject, exam name, marks and percentage. It is inline SVG drawn at the container's
-  real pixel width (so text stays crisp), redrawn on resize and when the tab opens.
+- **Score trend** — every exam you logged **this year**, oldest to newest, with no cap on how many
+  points it draws: a light green line joining dark green point markers, on black axes with arrow heads
+  and tick marks (one tick per exam). No gridlines or axis labels, so the shape of the year is what you
+  see; the caption carries the numbers — "2026 · 9 exams · 42%–91%" — and hovering a point shows the
+  subject, exam name, date, marks and percentage. It is inline SVG drawn at the container's real pixel
+  width, redrawn on resize and when the tab opens.
 - **KPIs** — exams logged, average score, best subject, and the subject that needs work.
 - **Saved scores** — newest first, each with its percentage pill and edit/delete buttons; charts, KPIs
   and the Home graph update immediately.
-- **On Home** — an *Exam performance* card shows the same score line chart, compact, captioned
-  "average 76% across 9 exams", with a button that opens the Exam tab.
+- **On Home** — an *Exam performance* card shows the same year-long line chart, compact, captioned
+  "2026 · 9 exams · average 76%", with a button that opens the Exam tab.
 
 ### Bonus features
 
@@ -198,7 +200,7 @@ Test the live link in a private/incognito window to confirm it opens without a l
 
 ## Tested behaviour
 
-Checked in headless Chromium against a served copy of `index.html`, 90 assertions, no console errors:
+Checked in headless Chromium against a served copy of `index.html`, 95 assertions, no console errors:
 
 - Header: the wordmark sits beside the book logo (compared by element geometry) and the old tagline is
   gone from the DOM.
@@ -213,14 +215,16 @@ Checked in headless Chromium against a served copy of `index.html`, 90 assertion
 - Data survives a reload (12 sessions in `localStorage`).
 - Search for "maths" returns 3 rows; a From-date filter of yesterday returns 3; clearing restores 12.
 - Changing the goal to 6h recalculates the progress bar and the shortfall alert ("1 hour 5 minutes
-  short").
+  short"); a 250-hour target is accepted (no upper limit) while 0 is still refused.
 - Exam tab: 9 seeded scores, average 76%, best Computer Science (88%), needs work History (42%), 5 bars
   in the subject chart, 8 points on the trend line. Adding Physics 45/50 → 77%; editing it to 25/50 →
   73%; deleting it → 76%. Marks above the total, a zero total and a future date are each rejected;
   scores survive a reload. High scores render green (`rgb(15,138,77)`) and low scores red
   (`rgb(185,28,28)`) — read from the computed style, not the class name. The trend is an
-  `rgb(47,79,179)` polyline with a 2.6px stroke, ≥3 gridlines, numbered y ticks and date labels, and the
-  SVG's viewBox width equals its drawn width, so nothing is squashed. Home shows the same line chart.
+  `rgb(165,214,167)` polyline at 2.2px with `rgb(46,125,50)` markers, two axes with arrow heads, 14 tick
+  marks, zero gridlines and zero text labels, and its viewBox width equals its drawn width. It plots all
+  9 exams of the year, grows to 10 when another is added (no 8-point cap) and is captioned
+  "2026 · 9 exams · 42%–91%". Home shows the same year chart, captioned "2026 · 9 exams · average 76%".
 - Syllabus tab: 16 seeded topics over 5 subjects, 11 covered, 2 revised. A duplicate topic is refused;
   adding "Statistics" takes the count to 17. Logging a session with Trigonometry ticked Covered flips it
   to "Covered · <date>" and covered to 12; a second session ticked Revised makes it "Revised 1×" and
@@ -229,9 +233,9 @@ Checked in headless Chromium against a served copy of `index.html`, 90 assertion
 - Review tab: lists every alert and the coach tips; the tab badge equals the full count; "See all alerts"
   opens Review; the removed "What drives these alerts" and "This week at a glance" cards and the old
   Alerts / Coach tabs are gone from the DOM.
-- Exam countdown: empty state before a date is set; with an exam 3 days away at 09:30 the boxes read
-  `02 days`, matching the real time remaining within 0.2 s, and the seconds tick each second; a past exam
-  holds at `00` with "Your exam started on…".
+- Exam countdown: empty state before a date is set; with an exam 3 days away at 09:30 the boxes show
+  the correct whole number of days, matching the real time remaining within 0.2 s, and the seconds tick
+  each second; a past exam holds at `00` with "Your exam started on…".
 - Phone (360×800): no horizontal overflow, all seven tabs fit without scrolling, every control ≥36px
   tall, and the syllabus checkboxes sit in 36px tap targets.
 
@@ -245,4 +249,4 @@ Checked in headless Chromium against a served copy of `index.html`, 90 assertion
   buttons.
 - If a browser blocks local storage (some private windows), the app shows a warning banner instead of
   failing silently.
-- Build stamp: `v1.10 · build 13 Dec 2026`, shown in the footer of the app.
+- Build stamp: `v1.11 · build 16 Dec 2026`, shown in the footer of the app.
