@@ -10,8 +10,8 @@ a weekly study-hours goal.
 
 - **Live app:** https://dipali1249.github.io/studysprint/ *(works once GitHub Pages is enabled — see Run it)*
 - **Repository:** https://github.com/dipali1249/studysprint
-- **Demo video (2–3 min):** `<!-- paste your unlisted YouTube / Drive link here -->` — the finished
-  file is `StudySprint-demo.mp4` in this repository; upload it and paste the link above.
+- **Demo video (2–3 min):** [StudySprint-demo.mp4 on Google Drive](https://drive.google.com/file/d/1DbA_uWSmN_f12dQOYd5vMgWjEhEZmbUL/view?usp=sharing)
+  — anyone with the link can watch it without signing in. The same file is in this repository.
 
 ---
 
@@ -206,7 +206,9 @@ Test the live link in a private/incognito window to confirm it opens without a l
 ## Demo video
 
 `StudySprint-demo.mp4` — 2 minutes 37 seconds, 1280×720, English narration by Swadesh Maity, screen
-recording of the real app:
+recording of the real app. Watch it on Google Drive:
+https://drive.google.com/file/d/1DbA_uWSmN_f12dQOYd5vMgWjEhEZmbUL/view?usp=sharing
+
 
 | Time | Scene |
 |---|---|
